@@ -22,7 +22,8 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
         <TableHeader>
           <TableRow>
             <TableHead className="text-center">ID</TableHead>
-            <TableHead className="text-center">Nombre de usuario</TableHead>
+            <TableHead className="text-center">Usuario</TableHead>
+            <TableHead className="text-center">Correo</TableHead>
             <TableHead className="text-center">Contraseña</TableHead>
             <TableHead className="text-center">Rol</TableHead>
             <TableHead className="text-center">Acciones</TableHead>
@@ -32,7 +33,8 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
           {users.map((user) => (
             <TableRow key={user.id}>
               <TableCell className="text-center">{user.id}</TableCell>
-              <TableCell className="text-center">{user.user}</TableCell>
+              <TableCell className="text-center">{user.name}</TableCell>
+              <TableCell className="text-center">{user.email}</TableCell>
               <TableCell className="text-center">{user.password}</TableCell>
               <TableCell className="text-center">{user.rol}</TableCell>
               <TableCell className="text-center">

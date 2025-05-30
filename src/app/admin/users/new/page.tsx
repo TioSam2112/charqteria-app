@@ -24,7 +24,8 @@ import {
 } from "@/components/helpers/components/ui/select";
 
 const formSchema = z.object({
-  username: z.string().email(),
+  name: z.string().min(1, "Nombre es requerido"),
+  email: z.string().email(),
   password: z.string().min(6),
   rol: z.enum(["admin", "ruta"]),
 });
@@ -38,7 +39,8 @@ const CreateNewUserPage = () => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
+      name: "",
+      email: "",
       password: "",
       rol: "ruta",
     },
@@ -48,7 +50,7 @@ const CreateNewUserPage = () => {
     setLoading(true);
     setError("");
     try {
-      await registerUser(data.username, data.password, data.rol);
+      await registerUser(data.name, data.email, data.password, data.rol);
       router.push("/admin/users"); // Redirigir a la lista de usuarios después del registro
     } catch (error: any) {
       console.error("Error durante el registro:", error);
@@ -66,7 +68,19 @@ const CreateNewUserPage = () => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
-              name="username"
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre y apellido</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nombre completo" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Correo electrónico</FormLabel>

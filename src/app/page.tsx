@@ -31,17 +31,18 @@ export default function Home() {
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     setLoading(true);
-    setError(""); // Reinicia el error antes de un nuevo intento
+    setError("");
     try {
-      // Autenticación y validación de rol
-      const { rol } = await authenticateAndFetchUserRole(data.username, data.password);
+      // Se espera recibir el token además del rol
+      const { rol, token } = await authenticateAndFetchUserRole(data.username, data.password);
+      // Se guarda el token en una cookie para que el middleware lo encuentre
+      document.cookie = `token=${token}; path=/;`;
       console.log("Usuario logueado:", data.username);
 
-      // Redirección basada en el rol
       if (rol === "admin") {
-        router.push('/admin'); // Redirigir a la página de admin
+        router.push('/admin');
       } else {
-        router.push('/create-session'); // Redirigir a la página de usuario normal
+        router.push('/create-session');
       }
     } catch (error) {
       console.error("Error durante el inicio de sesión:", error);

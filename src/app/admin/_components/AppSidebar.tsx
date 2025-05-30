@@ -26,7 +26,7 @@ const items = [
   },
   {
     title: "Añadir nueva población",
-    url: "/admin/populations/new",
+    url: "/admin/populations",
     icon: MapPin,
   },
   {

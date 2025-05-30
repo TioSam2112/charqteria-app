@@ -12,20 +12,20 @@ const useLogin = () => {
           username,
           password
         );
-        const userId = userCredential.user.uid; // Obtener el UID del usuario
+        // Obtener el token desde Firebase Authentication
+        const token = await userCredential.user.getIdToken();
+        const userId = userCredential.user.uid;
         const db = getFirestore();
-        const userDoc = await getDoc(doc(db, "users", userId)); // Consultar el documento del usuario en Firestore
-
+        const userDoc = await getDoc(doc(db, "users", userId));
         if (userDoc.exists()) {
-          // Si el documento existe, devolver el rol
           const userData = userDoc.data();
-          return { user: userCredential.user, rol: userData.rol }; // Devuelve el usuario y su rol
+          return { user: userCredential.user, rol: userData.rol, token };
         } else {
           throw new Error("El usuario no está registrado.");
         }
       } catch (error) {
         console.error("Error de autenticación o búsqueda:", error);
-        throw error; // Lanza el error para manejarlo en el componente
+        throw error;
       }
     },
     []

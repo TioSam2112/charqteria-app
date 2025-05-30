@@ -3,9 +3,9 @@ import { register, updateUserData, deleteUserAccount, getUserById } from "@/lib/
 
 const useRegister = () => {
   const registerUser = useCallback(
-    async (username: string, password: string, rol: string) => {
+    async (name: string, email: string, password: string, rol: string) => {
       try {
-        const userCredential = await register(username, password, rol);
+        const userCredential = await register(name, email, password, rol);
         return userCredential;
       } catch (error) {
         console.error("Error durante el registro:", error);

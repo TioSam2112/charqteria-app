@@ -11,13 +11,14 @@ const login = async (username: string, password: string) => {
   return await signInWithEmailAndPassword(auth, username, password);
 };
 
-const register = async (username: string, password: string, rol: string) => {
-  const userCredential = await createUserWithEmailAndPassword(auth, username, password);
+const register = async (name: string, email: string, password: string, rol: string) => {
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
   const uid = userCredential.user.uid;
   
   // Guardar datos adicionales en Firestore
   await setDoc(doc(db, "users", uid), {
-    user: username,
+    name: name,
+    email: email,
     password: password, // Nota: en producción, no deberías guardar la contraseña en texto plano
     rol: rol
   });
