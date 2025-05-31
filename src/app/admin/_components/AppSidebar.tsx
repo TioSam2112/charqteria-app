@@ -1,7 +1,19 @@
 import React from "react";
 import Link from "next/link";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/helpers/components/ui/sidebar";
+import Image from "next/image";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+} from "@/components/helpers/components/ui/sidebar";
 import { Home, UserRoundPlus, Car, BellPlus, History, MapPin } from "lucide-react";
+import charqteriaLogo from "../../../../assets/logo-charqteria-blanco.png";
 
 const items = [
   {
@@ -35,20 +47,36 @@ const items = [
     icon: History,
   },
 ]
- 
+
 export function AppSidebar() {
   return (
-    <Sidebar>
+    <Sidebar className="!bg-black/90 backdrop-blur-xl border-r border-white/10">
+      <SidebarHeader className="p-6 border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <Image
+            src={charqteriaLogo}
+            alt="Charqteria Logo"
+            className="w-10 h-10 object-contain"
+          />
+          <div>
+            <h2 className="text-white font-bold text-lg">CHARQTERÍA</h2>
+            <p className="text-yellow-500 text-sm">Panel Admin</p>
+          </div>
+        </div>
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Menú de opciones</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-yellow-400 font-semibold">Menú de opciones</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton
+                    asChild
+                    className="text-neutral-300 hover:text-white hover:bg-yellow-500/10 rounded-lg transition-all duration-300 group"
+                  >
                     <Link href={item.url}>
-                      <item.icon />
+                      <item.icon className="group-hover:text-yellow-500 transition-colors duration-300" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>

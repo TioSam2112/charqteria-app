@@ -1,78 +1,86 @@
-"use client";
+"use client"
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { PopulationsTable } from "@/components/admin/populations/PopulationsTable";
-import { DeletePopulationDialog } from "@/components/admin/populations/DeletePopulationDialog";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/helpers/components/ui/button";
-import useFetchingPopulations from "@/hooks/useFetchingPopulations";
-import usePopulations from "@/hooks/usePopulations";
+import { useState } from "react"
+import Link from "next/link"
+import { PopulationsTable } from "@/components/admin/populations/PopulationsTable"
+import { DeletePopulationDialog } from "@/components/admin/populations/DeletePopulationDialog"
+import { useRouter } from "next/navigation"
+import { Button } from "@/components/helpers/components/ui/button"
+import useFetchingPopulations from "@/hooks/useFetchingPopulations"
+import usePopulations from "@/hooks/usePopulations"
 
 const PopulationsPage = () => {
-  const router = useRouter();
-  const [populationToDelete, setPopulationToDelete] = useState<string | null>(null);
-  const { populations, setPopulations, error } = useFetchingPopulations();
-  const { deletePopulation } = usePopulations();
+  const router = useRouter()
+  const [populationToDelete, setPopulationToDelete] = useState<string | null>(null)
+  const { populations, setPopulations, error } = useFetchingPopulations()
+  const { deletePopulation } = usePopulations()
 
   const handleEdit = (populationId: string) => {
-    router.push(`/admin/populations/${populationId}/edit`);
-  };
+    router.push(`/admin/populations/${populationId}/edit`)
+  }
 
   const handleDelete = (populationId: string) => {
-    setPopulationToDelete(populationId);
-  };
+    setPopulationToDelete(populationId)
+  }
 
   const handleDeleteConfirm = async (confirmed: boolean) => {
     if (confirmed && populationToDelete) {
       try {
-        await deletePopulation(populationToDelete);
-        setPopulationToDelete(null);
-        setPopulations((prev) => prev.filter(p => p.id !== populationToDelete));
+        await deletePopulation(populationToDelete)
+        setPopulationToDelete(null)
+        setPopulations((prev) => prev.filter((p) => p.id !== populationToDelete))
       } catch (error: any) {
-        console.error("Error deleting population:", error);
+        console.error("Error deleting population:", error)
       }
     } else {
-      setPopulationToDelete(null);
+      setPopulationToDelete(null)
     }
   }
 
   return (
-    <>
-      <header className="p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Gestión de Poblaciones</h1>
-          <Button className="cursor-pointer">
-            <Link href="/admin/populations/new">Crear nueva población</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gradient-to-br from-neutral-950 via-neutral-900 to-black">
+      <div className="p-6">
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-white mb-2">Gestión de Poblaciones</h1>
+              <p className="text-neutral-400">Administra las poblaciones del sistema</p>
+            </div>
+            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-3 rounded-xl transition-all duration-300">
+              <Link href="/admin/populations/new">Crear nueva población</Link>
+            </Button>
+          </div>
 
-      {populations.length === 0 ? (
-        <div className="text-center py-10">
-          <p className="text-gray-500">No hay poblaciones registradas</p>
+          {populations.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="bg-white/5 rounded-2xl p-8 max-w-md mx-auto">
+                <p className="text-neutral-400 text-lg mb-4">No hay poblaciones registradas</p>
+                <Button className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
+                  <Link href="/admin/populations/new">Crear primera población</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white/5 rounded-xl overflow-hidden">
+              <PopulationsTable populations={populations} onEdit={handleEdit} onDelete={handleDelete} />
+            </div>
+          )}
         </div>
-      ) : (
-        <PopulationsTable
-          populations={populations}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+
+        {error && (
+          <div className="fixed bottom-4 right-4 bg-red-950/90 border border-red-500/50 text-red-300 px-6 py-4 rounded-xl backdrop-blur-xl">
+            {error}
+          </div>
+        )}
+
+        <DeletePopulationDialog
+          isOpen={!!populationToDelete}
+          onClose={() => setPopulationToDelete(null)}
+          onConfirm={handleDeleteConfirm}
         />
-      )}
+      </div>
+    </div>
+  )
+}
 
-      {error && (
-        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-
-      <DeletePopulationDialog
-        isOpen={!!populationToDelete}
-        onClose={() => setPopulationToDelete(null)}
-        onConfirm={handleDeleteConfirm}
-      />
-    </>
-  );
-};
-
-export default PopulationsPage;
+export default PopulationsPage

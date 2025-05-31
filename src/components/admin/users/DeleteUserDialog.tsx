@@ -1,3 +1,5 @@
+"use client"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -7,33 +9,39 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/helpers/components/ui/alert-dialog";
+} from "@/components/helpers/components/ui/alert-dialog"
 
 interface DeleteUserDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: (confirmed: boolean) => void;
+  isOpen: boolean
+  onClose: () => void
+  onConfirm: (confirmed: boolean) => void
 }
 
 export const DeleteUserDialog = ({ isOpen, onClose, onConfirm }: DeleteUserDialogProps) => {
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContent>
+      <AlertDialogContent className="bg-black/90 border-white/20 backdrop-blur-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle className="text-white text-xl">¿Estás seguro?</AlertDialogTitle>
+          <AlertDialogDescription className="text-neutral-400">
             Esta acción no se puede deshacer. Se eliminará permanentemente el usuario.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => onConfirm(false)}>
+          <AlertDialogCancel
+            onClick={() => onConfirm(false)}
+            className="border-white/20 text-white hover:bg-white/10 transition-all duration-300"
+          >
             Cancelar
           </AlertDialogCancel>
-          <AlertDialogAction onClick={() => onConfirm(true)}>
+          <AlertDialogAction
+            onClick={() => onConfirm(true)}
+            className="bg-red-600 hover:bg-red-700 text-white transition-all duration-300"
+          >
             Eliminar
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-};
+  )
+}

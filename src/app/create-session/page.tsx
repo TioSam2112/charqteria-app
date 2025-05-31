@@ -1,38 +1,34 @@
-"use client";
+"use client"
 
-import React, { useEffect, useState } from "react";
-import { auth } from "@/config/firebase.config";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormLabel,
-  FormItem,
-} from "@/components/helpers/components/ui/form";
-import { Input } from "@/components/helpers/components/ui/input";
+import React, { useEffect, useState } from "react"
+import { auth } from "@/config/firebase.config"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { Form, FormControl, FormField, FormLabel, FormItem, FormMessage } from "@/components/helpers/components/ui/form"
+import { Input } from "@/components/helpers/components/ui/input"
+import { Button } from "@/components/helpers/components/ui/button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/helpers/components/ui/select";
-import { Button } from "@/components/helpers/components/ui/button";
-import {
-  createSessionSchema,
-  type CreateSessionFormValues,
-} from "@/lib/schemas/create-session";
-import { getUserById } from "@/lib/repositories/auth-register";
-import useFetchingVehicles from "@/hooks/useFetchingVehicles";
-import useFetchingPopulations from "@/hooks/useFetchingPopulations";
-import { formatNumber } from "@/utils";
+} from "@/components/helpers/components/ui/select"
+import { createSessionSchema, type CreateSessionFormValues } from "@/lib/schemas/create-session"
+import { getUserById } from "@/lib/repositories/auth-register"
+import useFetchingVehicles from "@/hooks/useFetchingVehicles"
+import useFetchingPopulations from "@/hooks/useFetchingPopulations"
+import { formatNumber } from "@/utils"
+import Image from "next/image"
+import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
+import { Car, MapPin, DollarSign, User } from "lucide-react"
 
 const CreateSessionPage = () => {
-  const [amountDisplay, setAmountDisplay] = useState("");
-  const { vehicles } = useFetchingVehicles();
-  const { populations } = useFetchingPopulations();
+  const [amountDisplay, setAmountDisplay] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const { vehicles } = useFetchingVehicles()
+  const { populations } = useFetchingPopulations()
+
   const form = useForm<CreateSessionFormValues>({
     resolver: zodResolver(createSessionSchema),
     defaultValues: {
@@ -41,143 +37,224 @@ const CreateSessionPage = () => {
       route: [],
       amount: 0,
     },
-  });
+  })
 
   const onFormatInputValueHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-      // Solo permitir números
-      const raw = e.target.value.replace(/\D/g, "");
-      const formatted = formatNumber(raw);
-      setAmountDisplay(formatted);
-      // Actualiza el valor numérico en el formulario
-      const numericValue = Number(raw);
-      form.setValue("amount", isNaN(numericValue) ? 0 : numericValue);
-  };
+    const raw = e.target.value.replace(/\D/g, "")
+    const formatted = formatNumber(raw)
+    setAmountDisplay(formatted)
+    const numericValue = Number(raw)
+    form.setValue("amount", isNaN(numericValue) ? 0 : numericValue)
+  }
+
+  const onSubmit = (data: CreateSessionFormValues) => {
+    setIsLoading(true)
+    // Simulando envío de datos
+    console.log("Datos de la sesión:", data)
+    setTimeout(() => {
+      setIsLoading(false)
+      // Aquí iría la lógica de redirección o mensaje de éxito
+    }, 1500)
+  }
 
   useEffect(() => {
     const fetchUserName = async () => {
       if (auth.currentUser) {
         try {
-          const userData = await getUserById(auth.currentUser.uid);
-          form.setValue(
-            "creatorName",
-            (userData as { id: string; name: string }).name
-          );
+          const userData = await getUserById(auth.currentUser.uid)
+          form.setValue("creatorName", (userData as { id: string; name: string }).name)
         } catch (error) {
-          console.error("Error fetching user data:", error);
+          console.error("Error fetching user data:", error)
         }
       }
-    };
-    fetchUserName();
-  }, [form]);
+    }
+    fetchUserName()
+  }, [form])
 
   return (
-    <>
-      <div className="h-screen">
-        <div className="flex items-center justify-center h-full w-full">
-          <Form {...form}>
-            <form className="space-y-8">
-              <FormField
-                control={form.control}
-                name="creatorName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre del creador</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Ingrese el nombre del creador"
-                        disabled
-                        {...field}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
+    <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black relative overflow-hidden">
+      {/* Elementos decorativos de fondo */}
+      <div className="absolute inset-0">
+        <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-500/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-yellow-500/5 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-2xl">
+          {/* Logo */}
+          <div className="flex justify-center">
+            <div className="relative">
+              <Image
+                src={charqteriaLogo}
+                alt="Charqteria Logo"
+                className="w-[10rem] h-[10rem] object-contain drop-shadow-xl"
               />
-              <FormField
-                control={form.control}
-                name="vehicleName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Selecciona el vehículo</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccione un vehículo" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {vehicles.map((vehicle) => (
-                          <SelectItem key={vehicle.id} value={vehicle.id}>
-                            {`${vehicle.brand} ${vehicle.model} ${vehicle.plate}`}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="route"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Seleccione su ruta</FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={(value) => field.onChange([value])}
-                        defaultValue={field.value[0]}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccione su ruta" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {populations.map(
-                            (population: { id: string; name: string }) => (
-                              <SelectItem
-                                key={population.id}
-                                value={population.id}
-                              >
-                                {population.name}
-                              </SelectItem>
-                            )
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="amount"
-                render={({ field }) => {
-                  const { onBlur, onChange, value, ...restField } = field;
-                  return (
+              <div className="absolute inset-0 bg-yellow-500/10 rounded-full blur-xl"></div>
+            </div>
+          </div>
+
+          {/* Título y subtítulo */}
+          <div className="text-center mb-3">
+            <h1 className="text-4xl font-bold text-white mb-4">Crear Nueva Sesión</h1>
+            <p className="text-neutral-300 text-lg leading-relaxed">
+              Completa los datos para iniciar una nueva
+              <span className="text-yellow-500"> ruta de trabajo</span>
+            </p>
+          </div>
+
+          {/* Formulario */}
+          <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="creatorName"
+                  render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Ingrese el monto total de la ruta</FormLabel>
+                      <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
+                        <User className="w-4 h-4 text-yellow-500" />
+                        Nombre del creador
+                      </FormLabel>
                       <FormControl>
                         <Input
-                          type="text"
-                          placeholder="Ingrese el monto total de la venta"
-                          value={amountDisplay}
-                          {...restField}
-                          onChange={onFormatInputValueHandler}
-                          onBlur={onBlur}
+                          placeholder="Ingrese el nombre del creador"
+                          disabled
+                          {...field}
+                          className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
                         />
                       </FormControl>
                     </FormItem>
-                  );
-                }}
-              />
-              <Button type="submit">Crear sesión</Button>
-            </form>
-          </Form>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="vehicleName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
+                        <Car className="w-4 h-4 text-yellow-500" />
+                        Selecciona el vehículo
+                      </FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl className="w-full">
+                          <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
+                            <SelectValue placeholder="Seleccione un vehículo" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                          {vehicles.map((vehicle) => (
+                            <SelectItem
+                              key={vehicle.id}
+                              value={vehicle.id}
+                              className="text-white hover:bg-yellow-500/20"
+                            >
+                              {`${vehicle.brand} ${vehicle.model} ${vehicle.plate}`}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="route"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-yellow-500" />
+                        Seleccione su ruta
+                      </FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <select
+                            multiple
+                            {...field}
+                            className="w-full rounded-xl border border-neutral-700 bg-black/50 px-4 py-3 text-white h-40 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                            value={field.value}
+                            onChange={(e) => {
+                              const selected = Array.from(e.target.selectedOptions).map((option) => option.value)
+                              field.onChange(selected)
+                            }}
+                          >
+                            {populations.map((population: { id: string; name: string }) => (
+                              <option
+                                key={population.id}
+                                value={population.id}
+                                className="py-2 px-1 hover:bg-yellow-500/20 cursor-pointer"
+                              >
+                                {population.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </FormControl>
+                      <p className="text-neutral-400 text-xs mt-1">
+                        Mantén presionada la tecla Ctrl para seleccionar múltiples poblaciones
+                      </p>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="amount"
+                  render={({ field }) => {
+                    const { onBlur, onChange, value, ...restField } = field
+                    return (
+                      <FormItem>
+                        <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
+                          <DollarSign className="w-4 h-4 text-yellow-500" />
+                          Ingrese el monto total de la ruta
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              placeholder="Ingrese el monto total de la venta"
+                              value={amountDisplay}
+                              {...restField}
+                              onChange={onFormatInputValueHandler}
+                              onBlur={onBlur}
+                              className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl pl-12 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                            />
+                            <div className="absolute inset-y-0 left-0 flex items-center pl-4">
+                              <span className="text-yellow-500 font-medium">$</span>
+                            </div>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )
+                  }}
+                />
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full h-12 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25 mt-8 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+                      <span>Creando sesión...</span>
+                    </div>
+                  ) : (
+                    "Crear sesión"
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </div>
         </div>
       </div>
-    </>
-  );
-};
+    </div>
+  )
+}
 
-export default CreateSessionPage;
+export default CreateSessionPage
