@@ -25,18 +25,22 @@ export default function EditVehiclePage({ params }: { params: { id: string } }) 
   const { getVehicle, updateVehicle } = useVehicle()
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(true)
+  const [isInitialLoad, setIsInitialLoad] = useState(true)
 
   const form = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleSchema),
   })
 
   useEffect(() => {
+    if (!isInitialLoad) return;
+
     const loadVehicle = async () => {
       try {
         const vehicle = await getVehicle(id)
         form.reset(vehicle, {
           keepDefaultValues: true,
         })
+        setIsInitialLoad(false)
       } catch (error: any) {
         setError(error.message)
       } finally {
@@ -45,7 +49,7 @@ export default function EditVehiclePage({ params }: { params: { id: string } }) 
     }
 
     loadVehicle()
-  }, [id, getVehicle])
+  }, [id, getVehicle, isInitialLoad])
 
   const onSubmit = async (data: VehicleFormValues) => {
     try {

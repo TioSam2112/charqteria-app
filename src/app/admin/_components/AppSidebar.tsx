@@ -33,7 +33,7 @@ const items = [
   },
   {
     title: "Añadir tipo de novedad",
-    url: "/admin/novelties/new",
+    url: "/admin/novelties",
     icon: BellPlus,
   },
   {

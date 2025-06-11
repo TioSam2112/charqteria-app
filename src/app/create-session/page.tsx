@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { auth } from "@/config/firebase.config"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -18,16 +19,21 @@ import { createSessionSchema, type CreateSessionFormValues } from "@/lib/schemas
 import { getUserById } from "@/lib/repositories/auth-register"
 import useFetchingVehicles from "@/hooks/useFetchingVehicles"
 import useFetchingPopulations from "@/hooks/useFetchingPopulations"
+import { Session } from "@/types/globals"
+import useCreateSession from "@/hooks/useCreateSession"
 import { formatNumber } from "@/utils"
 import Image from "next/image"
 import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
 import { Car, MapPin, DollarSign, User } from "lucide-react"
+import { log } from "node:console"
 
 const CreateSessionPage = () => {
-  const [amountDisplay, setAmountDisplay] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const { vehicles } = useFetchingVehicles()
-  const { populations } = useFetchingPopulations()
+  const [amountDisplay, setAmountDisplay] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const { vehicles } = useFetchingVehicles();
+  const { populations } = useFetchingPopulations();
+  const { createSession } = useCreateSession();
+  const router = useRouter();
 
   const form = useForm<CreateSessionFormValues>({
     resolver: zodResolver(createSessionSchema),
@@ -46,15 +52,22 @@ const CreateSessionPage = () => {
     const numericValue = Number(raw)
     form.setValue("amount", isNaN(numericValue) ? 0 : numericValue)
   }
-
-  const onSubmit = (data: CreateSessionFormValues) => {
-    setIsLoading(true)
-    // Simulando envío de datos
-    console.log("Datos de la sesión:", data)
-    setTimeout(() => {
-      setIsLoading(false)
-      // Aquí iría la lógica de redirección o mensaje de éxito
-    }, 1500)
+  const onSubmit = async (data: CreateSessionFormValues) => {
+    try {
+      setIsLoading(true);
+      const sessionId = await createSession({
+        ...data,
+        createdAt: new Date(),
+        creatorId: auth.currentUser?.uid || '',
+        status: 'active',
+        participants: []
+      } as unknown as Session);
+      
+      router.push(`/session/${sessionId}`);
+    } catch (error) {
+      console.error(error);
+      setIsLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -147,7 +160,7 @@ const CreateSessionPage = () => {
                           {vehicles.map((vehicle) => (
                             <SelectItem
                               key={vehicle.id}
-                              value={vehicle.id}
+                              value={`${vehicle.brand} ${vehicle.model}`}
                               className="text-white hover:bg-yellow-500/20"
                             >
                               {`${vehicle.brand} ${vehicle.model} ${vehicle.plate}`}
@@ -184,7 +197,7 @@ const CreateSessionPage = () => {
                             {populations.map((population: { id: string; name: string }) => (
                               <option
                                 key={population.id}
-                                value={population.id}
+                                value={`${population.name}`}
                                 className="py-2 px-1 hover:bg-yellow-500/20 cursor-pointer"
                               >
                                 {population.name}

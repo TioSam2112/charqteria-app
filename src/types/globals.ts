@@ -19,3 +19,33 @@ export interface Population {
   id: string;
   name: string;
 }
+
+export interface Session {
+  id: string;
+  creatorName: string;
+  vehicleName: string;
+  route: string[];
+  amount: number;
+  startTime: Date;
+  endTime?: Date;
+  status: 'active' | 'completed' | 'cancelled';
+  novelties?: NoveltyOnSession[];
+}
+
+export interface Novelty {
+  id: string;
+  name: string;
+  type: "Adición a venta" | "Registro informativo" | "Descuento en venta";
+}
+
+export interface NoveltyOnSession {
+  id: string;
+  registrador: string;
+  client: string;
+  population: string;
+  noveltyType: string;
+  detail: string;
+  value: number;
+  createdAt: string;
+  updatedAt?: string;
+}

@@ -13,6 +13,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/helpers/components/ui/form";
 import { Input } from "@/components/helpers/components/ui/input";
 import {
@@ -35,6 +36,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
   const { updateUser, getUser } = useRegister();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,19 +49,22 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     const loadUser = async () => {
+      if (!isInitialLoad) return;
+
       try {
         const userData = await getUser(id);
         form.reset({
-          username: userData.user,
+          username: userData.email,
           password: userData.password,
           rol: userData.rol,
         });
+        setIsInitialLoad(false)
       } catch (error) {
         setError("Error al cargar usuario", error);
       }
     };
     loadUser();
-  }, [id, form, getUser]);
+  }, [id, form, getUser, isInitialLoad]);
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     setLoading(true);
@@ -80,85 +85,104 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Editar usuario</h1>
-      <div className="max-w-md">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Correo electrónico</FormLabel>
-                  <FormControl>
-                    <Input placeholder="correo@ejemplo.com" {...field} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+    <div className="min-h-screen bg-gradient-to-br from-neutral-950 via-neutral-900 to-black">
+      <div className="p-6 max-w-2xl mx-auto">
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">Editar usuario</h1>
+            <p className="text-neutral-400">Modifica la información del usuario</p>
+          </div>
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contraseña</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="Contraseña"
-                      {...field}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="rol"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rol del usuario</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-neutral-200 font-medium">Correo electrónico</FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar rol" />
-                      </SelectTrigger>
+                      <Input
+                        placeholder="correo@ejemplo.com"
+                        {...field}
+                        className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                      />
                     </FormControl>
-                    <SelectContent>
-                      <SelectItem value="admin">Administrador</SelectItem>
-                      <SelectItem value="ruta">Ruta</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormItem>
-              )}
-            />
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )}
+              />
 
-            {error && <p className="text-red-600">{error}</p>}
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-neutral-200 font-medium">Contraseña</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Contraseña"
+                        {...field}
+                        className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                      />
+                    </FormControl>
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )}
+              />
 
-            {loading && (
-              <p className="text-blue-600">Actualizando usuario...</p>
-            )}
+              <FormField
+                control={form.control}
+                name="rol"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-neutral-200 font-medium">Rol del usuario</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
+                          <SelectValue placeholder="Seleccionar rol" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                        <SelectItem value="admin" className="text-white hover:bg-yellow-500/20">Administrador</SelectItem>
+                        <SelectItem value="ruta" className="text-white hover:bg-yellow-500/20">Ruta</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )}
+              />
 
-            <div className="flex gap-4">
-              <Button type="submit" disabled={loading}>
-                Actualizar Usuario
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => router.push("/admin/users")}
-              >
-                Cancelar
-              </Button>
+              <div className="flex gap-4 pt-4">
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-3 rounded-xl transition-all duration-300"
+                >
+                  Guardar cambios
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => router.push("/admin/users")}
+                  className="border-white/20 text-white hover:bg-white/10 px-8 py-3 rounded-xl transition-all duration-300"
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </form>
+          </Form>
+
+          {error && (
+            <div className="mt-6 bg-red-950/30 border border-red-500/30 rounded-xl p-4">
+              <p className="text-red-400 text-sm">{error}</p>
             </div>
-          </form>
-        </Form>
+          )}
+        </div>
       </div>
     </div>
   );
