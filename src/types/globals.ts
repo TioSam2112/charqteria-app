@@ -22,6 +22,7 @@ export interface Population {
 
 export interface Session {
   id: string;
+  creatorId: string;
   creatorName: string;
   vehicleName: string;
   route: string[];
@@ -30,6 +31,11 @@ export interface Session {
   endTime?: Date;
   status: 'active' | 'completed' | 'cancelled';
   novelties?: NoveltyOnSession[];
+  participants: {
+    id: string;
+    name: string;
+    joinedAt: Date;
+  }[];
 }
 
 export interface Novelty {

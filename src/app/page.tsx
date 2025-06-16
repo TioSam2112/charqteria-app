@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { Loader2 } from "lucide-react"
 import useLogin from "@/hooks/auth-register"
@@ -20,6 +20,9 @@ const formSchema = z.object({
 
 export default function Home() {
   const router = useRouter()
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get('redirectTo');
+  const isInvitation = redirectTo?.startsWith('/shared-session/');
   const { authenticateAndFetchUserRole } = useLogin()
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -43,7 +46,12 @@ export default function Home() {
       if (rol === "admin") {
         router.push("/admin")
       } else {
-        router.push("/create-session")
+        // Si hay una URL de redirección, usarla
+        if (redirectTo) {
+          router.push(decodeURIComponent(redirectTo));
+        } else {
+          router.push("/create-session")
+        }
       }
     } catch (error) {
       console.error("Error durante el inicio de sesión:", error)
@@ -88,6 +96,13 @@ export default function Home() {
 
           {/* Formulario */}
           <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            {isInvitation && (
+              <div className="bg-yellow-900/30 border border-yellow-700/30 rounded-xl p-4 mb-4">
+                <p className="text-yellow-400 text-sm font-medium">
+                  Te están invitando a una sesión. Inicia sesión para unirte.
+                </p>
+              </div>
+            )}
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField

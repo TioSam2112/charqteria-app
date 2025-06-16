@@ -26,6 +26,8 @@ import Image from "next/image"
 import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
 import { Car, MapPin, DollarSign, User } from "lucide-react"
 import { log } from "node:console"
+import useActiveSessions from "@/hooks/useActiveSessions"
+import { ActiveSessions } from "@/components/session/ActiveSessions"
 
 const CreateSessionPage = () => {
   const [amountDisplay, setAmountDisplay] = useState("");
@@ -33,6 +35,7 @@ const CreateSessionPage = () => {
   const { vehicles } = useFetchingVehicles();
   const { populations } = useFetchingPopulations();
   const { createSession } = useCreateSession();
+  const { activeSessions, isLoading: isLoadingSessions } = useActiveSessions();
   const router = useRouter();
 
   const form = useForm<CreateSessionFormValues>({
@@ -115,6 +118,9 @@ const CreateSessionPage = () => {
               <span className="text-yellow-500"> ruta de trabajo</span>
             </p>
           </div>
+
+          {/* Sesiones Activas */}
+          {!isLoadingSessions && <ActiveSessions sessions={activeSessions} />}
 
           {/* Formulario */}
           <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">

@@ -43,7 +43,7 @@ const items = [
   },
   {
     title: "Historial de sesiones",
-    url: "/admin/sessions",
+    url: "/admin/history-sessions",
     icon: History,
   },
 ]
