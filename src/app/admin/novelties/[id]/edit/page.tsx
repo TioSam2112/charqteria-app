@@ -97,11 +97,8 @@ const EditNoveltyPage = ({ params }: { params: { id: string } }) => {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="bg-black/90 border-white/10">
-                        <SelectItem value={noveltyTypeEnum.EXTRA_ROUTE_CASH}>
-                          {noveltyTypeEnum.EXTRA_ROUTE_CASH}
-                        </SelectItem>
-                        <SelectItem value={noveltyTypeEnum.EXTRA_ROUTE_TRANSFER}>
-                          {noveltyTypeEnum.EXTRA_ROUTE_TRANSFER}
+                        <SelectItem value={noveltyTypeEnum.ADDITION}>
+                          {noveltyTypeEnum.ADDITION}
                         </SelectItem>
                         <SelectItem value={noveltyTypeEnum.DISCOUNT}>
                           {noveltyTypeEnum.DISCOUNT}

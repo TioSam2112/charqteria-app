@@ -1,18 +1,12 @@
 import { Button } from "@/components/helpers/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/helpers/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/helpers/components/ui/table"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 
 interface Session {
   id: string
   createdAt: Date
+  status: string
   creatorName: string
   creatorId: string
   vehicleName: string
@@ -32,7 +26,7 @@ export const HistorySessionsTable = ({ sessions, onViewDetails }: HistorySession
         <TableRow>
           <TableHead className="text-white">Fecha</TableHead>
           <TableHead className="text-white">Creador</TableHead>
-          <TableHead className="text-white">ID Creador</TableHead>
+          <TableHead className="text-white">Estado</TableHead>
           <TableHead className="text-white">Vehículo</TableHead>
           <TableHead className="text-white">Participantes</TableHead>
           <TableHead className="text-white">Novedades</TableHead>
@@ -43,10 +37,10 @@ export const HistorySessionsTable = ({ sessions, onViewDetails }: HistorySession
         {sessions.map((session) => (
           <TableRow key={session.id}>
             <TableCell className="text-neutral-300">
-              {format(session.createdAt, "PPP", { locale: es })}
+              {session.createdAt ? format(new Date(session.createdAt), "PPP", { locale: es }) : "-"}
             </TableCell>
             <TableCell className="text-neutral-300">{session.creatorName}</TableCell>
-            <TableCell className="text-neutral-300">{session.creatorId}</TableCell>
+            <TableCell className="text-neutral-300">{session.status}</TableCell>
             <TableCell className="text-neutral-300">{session.vehicleName}</TableCell>
             <TableCell className="text-neutral-300">{session.participants}</TableCell>
             <TableCell className="text-neutral-300">{session.novelties}</TableCell>

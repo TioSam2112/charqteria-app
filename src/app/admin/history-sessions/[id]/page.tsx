@@ -8,6 +8,7 @@ import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { Button } from "@/components/helpers/components/ui/button"
 import { SessionDetailsTable } from "@/components/admin/history-sessions/SessionDetailsTable"
+import { InformeFinalTable } from "@/components/admin/history-sessions/InformeFinalTable"
 
 interface SessionDetails {
   id: string
@@ -36,7 +37,14 @@ interface SessionDetails {
       name: string
       email: string
     }
+    client: string
+    population: string
+    value: number
+    detail: string
   }>
+  route: Array<string>
+  amount: number
+  status: string
 }
 
 const SessionDetailsPage = () => {
@@ -59,13 +67,38 @@ const SessionDetailsPage = () => {
         setSession({
           id: sessionDoc.id,
           createdAt: data.createdAt.toDate(),
-          creator: data.creator,
-          vehicle: data.vehicle,
-          participants: data.participants || [],
-          novelties: data.novelties?.map((novelty: any) => ({
-            ...novelty,
-            createdAt: novelty.createdAt.toDate(),
-          })) || [],
+          creator: {
+            name: data.creatorName || "",
+            email: data.creatorEmail || "",
+          },
+          vehicle: {
+            plate: data.vehicleName || "",
+            model: data.vehicleName || "",
+            brand: "",
+            year: 0,
+          },
+          participants: (data.participants || []).map((p: any) => ({
+            name: p.name || p.id || "",
+            email: p.email || "",
+            role: p.role || "",
+          })),
+          novelties: (data.novelties || []).map((novelty: any, idx: number) => ({
+            id: novelty.id || idx.toString(),
+            type: novelty.noveltyType || novelty.type || "",
+            description: novelty.detail || novelty.description || "",
+            createdAt: novelty.createdAt?.toDate ? novelty.createdAt.toDate() : new Date(novelty.createdAt),
+            createdBy: {
+              name: novelty.registrador || (novelty.createdBy?.name) || "",
+              email: novelty.createdBy?.email || "",
+            },
+            client: novelty.client || "",
+            population: novelty.population || "",
+            value: novelty.value || 0,
+            detail: novelty.detail || "",
+          })),
+          route: data.route || [],
+          amount: data.amount || 0,
+          status: data.status || "",
         })
       } catch (err) {
         console.error("Error fetching session details:", err)
@@ -117,6 +150,9 @@ const SessionDetailsPage = () => {
               Volver
             </Button>
           </div>
+
+          {/* Informe Final */}
+          <InformeFinalTable session={session} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white/5 rounded-xl p-6">

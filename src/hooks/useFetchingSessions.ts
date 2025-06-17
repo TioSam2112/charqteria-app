@@ -5,6 +5,7 @@ import { db } from "@/config/firebase.config"
 interface Session {
   id: string
   createdAt: Date
+  status: string
   creatorName: string
   creatorId: string
   vehicleName: string
@@ -31,6 +32,7 @@ const useFetchingSessions = () => {
           return {
             id: doc.id,
             createdAt: data.createdAt?.toDate() || new Date(),
+            status: data.status || "No disponible",
             creatorName: data.creatorName || "No disponible",
             creatorId: data.creatorId || "No disponible",
             vehicleName: data.vehicleName || "No disponible",
