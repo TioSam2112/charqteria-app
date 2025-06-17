@@ -74,18 +74,21 @@ const CreateSessionPage = () => {
   }
 
   useEffect(() => {
-    const fetchUserName = async () => {
-      if (auth.currentUser) {
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+      if (user) {
         try {
-          const userData = await getUserById(auth.currentUser.uid)
-          form.setValue("creatorName", (userData as { id: string; name: string }).name)
+          const userData = await getUserById(user.uid);
+          form.setValue("creatorName", (userData as { id: string; name: string }).name);
         } catch (error) {
-          console.error("Error fetching user data:", error)
+          console.error("Error fetching user data:", error);
         }
+      } else {
+        form.setValue("creatorName", "");
       }
-    }
-    fetchUserName()
-  }, [form])
+    });
+
+    return () => unsubscribe();
+  }, [form]);
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black relative overflow-hidden">
