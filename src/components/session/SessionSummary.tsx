@@ -35,8 +35,8 @@ export const SessionSummary: React.FC<Props> = ({ initialAmount, novelties }) =>
   const format = (n: number) => "$" + n.toLocaleString("es-CO")
 
   return (
-    <div className="w-full max-w-md mx-auto mb-8">
-      <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 shadow-2xl">
+    <div className="w-full mx-auto mb-8">
+      <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 shadow-2xl w-full">
         <div className="flex items-center gap-3 mb-6">
           <Calculator className="w-6 h-6 text-yellow-500" />
           <h3 className="text-xl font-bold text-white">Resumen de Sesión</h3>

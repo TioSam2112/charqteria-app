@@ -120,3 +120,67 @@
     @apply bg-background text-foreground;
   }
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .bg-white\/5 {
+    background: white !important;
+    border: 1px solid #e5e5e5 !important;
+  }
+
+  .text-white {
+    color: black !important;
+  }
+
+  .text-neutral-300,
+  .text-neutral-400 {
+    color: #666 !important;
+  }
+
+  .text-yellow-400,
+  .text-yellow-500 {
+    color: #b45309 !important;
+  }
+
+  .hover\:bg-yellow-500\/5:hover {
+    background: #fef3c7 !important;
+  }
+
+  /* Ocultar elementos que no queremos imprimir */
+  button,
+  input[type="checkbox"] {
+    display: none !important;
+  }
+
+  /* Asegurar que las tablas se impriman correctamente */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th, td {
+    border: 1px solid #e5e5e5 !important;
+    padding: 8px !important;
+  }
+
+  /* Ajustar márgenes y padding para la impresión */
+  .p-8 {
+    padding: 16px !important;
+  }
+
+  .mb-8 {
+    margin-bottom: 16px !important;
+  }
+
+  /* Asegurar que el contenido se ajuste a la página */
+  .rounded-2xl {
+    border-radius: 0 !important;
+  }
+}

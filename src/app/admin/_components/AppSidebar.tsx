@@ -1,6 +1,9 @@
+"use client"
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +15,9 @@ import {
   SidebarMenuItem,
   SidebarHeader,
 } from "@/components/helpers/components/ui/sidebar";
-import { Home, UserRoundPlus, Car, BellPlus, History, MapPin } from "lucide-react";
+import { Home, UserRoundPlus, Car, BellPlus, History, MapPin, LogOut } from "lucide-react";
+import { auth } from "@/config/firebase.config";
+import { signOut } from "firebase/auth";
 import charqteriaLogo from "../../../../assets/logo-charqteria-blanco.png";
 
 const items = [
@@ -49,6 +54,17 @@ const items = [
 ]
 
 export function AppSidebar() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
+  };
+
   return (
     <Sidebar className="!bg-black/90 backdrop-blur-xl border-r border-white/10">
       <SidebarHeader className="p-6 border-b border-white/10">
@@ -82,6 +98,23 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        
+        {/* Sección de cerrar sesión */}
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={handleLogout}
+                  className="text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all duration-300 group"
+                >
+                  <LogOut className="group-hover:text-red-300 transition-colors duration-300" />
+                  <span>Cerrar sesión</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -1,7 +1,10 @@
+"use client"
+
 import { Button } from "@/components/helpers/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/helpers/components/ui/table"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
+import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock } from "lucide-react"
 
 interface Session {
   id: string
@@ -20,42 +23,107 @@ interface HistorySessionsTableProps {
 }
 
 export const HistorySessionsTable = ({ sessions, onViewDetails }: HistorySessionsTableProps) => {
+  const getStatusBadge = (status: string) => {
+    const statusConfig = {
+      active: { color: "bg-green-500/20 text-green-400 border-green-500/30", icon: Clock },
+      completed: { color: "bg-blue-500/20 text-blue-400 border-blue-500/30", icon: CheckCircle },
+      cancelled: { color: "bg-red-500/20 text-red-400 border-red-500/30", icon: Clock },
+    }
+
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.completed
+    const IconComponent = config.icon
+
+    return (
+      <span
+        className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1 w-fit ${config.color}`}
+      >
+        <IconComponent className="w-3 h-3" />
+        {status === "active" ? "Activa" : status === "completed" ? "Completada" : "Cancelada"}
+      </span>
+    )
+  }
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="text-white">Fecha</TableHead>
-          <TableHead className="text-white">Creador</TableHead>
-          <TableHead className="text-white">Estado</TableHead>
-          <TableHead className="text-white">Vehículo</TableHead>
-          <TableHead className="text-white">Participantes</TableHead>
-          <TableHead className="text-white">Novedades</TableHead>
-          <TableHead className="text-white">Acciones</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {sessions.map((session) => (
-          <TableRow key={session.id}>
-            <TableCell className="text-neutral-300">
-              {session.createdAt ? format(new Date(session.createdAt), "PPP", { locale: es }) : "-"}
-            </TableCell>
-            <TableCell className="text-neutral-300">{session.creatorName}</TableCell>
-            <TableCell className="text-neutral-300">{session.status}</TableCell>
-            <TableCell className="text-neutral-300">{session.vehicleName}</TableCell>
-            <TableCell className="text-neutral-300">{session.participants}</TableCell>
-            <TableCell className="text-neutral-300">{session.novelties}</TableCell>
-            <TableCell>
-              <Button
-                variant="ghost"
-                className="text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10"
-                onClick={() => onViewDetails(session.id)}
-              >
-                Ver detalles
-              </Button>
-            </TableCell>
+    <div className="overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow className="border-white/10 hover:bg-white/5">
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4" />
+                Fecha
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4" />
+                Creador
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                Estado
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <Car className="w-4 h-4" />
+                Vehículo
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Participantes
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                Novedades
+              </div>
+            </TableHead>
+            <TableHead className="text-yellow-400 font-semibold">Acciones</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {sessions.map((session) => (
+            <TableRow key={session.id} className="border-white/10 hover:bg-white/5 transition-colors duration-200">
+              <TableCell className="text-neutral-300">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-yellow-500" />
+                  {session.createdAt ? format(new Date(session.createdAt), "PPP", { locale: es }) : "-"}
+                </div>
+              </TableCell>
+              <TableCell className="text-white font-medium">{session.creatorName}</TableCell>
+              <TableCell>{getStatusBadge(session.status)}</TableCell>
+              <TableCell className="text-neutral-300">{session.vehicleName}</TableCell>
+              <TableCell className="text-center">
+                <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium">
+                  {session.participants}
+                </span>
+              </TableCell>
+              <TableCell className="text-center">
+                <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium">
+                  {session.novelties}
+                </span>
+              </TableCell>
+              <TableCell>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+                  onClick={() => onViewDetails(session.id)}
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  Ver detalles
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   )
-} 
+}
