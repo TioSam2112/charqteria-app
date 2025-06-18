@@ -7,23 +7,32 @@ const usePopulations = () => {
     try {
       const docRef = await addDoc(collection(db, "populations"), populationData);
       return docRef.id;
-    } catch (error: any) {
-      throw new Error("Error al crear la población: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al crear la población: " + error.message);
+      }
+      throw new Error("Error desconocido al crear la población");
     }
   };
 
   const deletePopulation = async (id: string) => {
     try {
       await deleteDoc(doc(db, "populations", id));
-    } catch (error: any) {
-      throw new Error("Error al eliminar la población: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al eliminar la población: " + error.message);
+      }
+      throw new Error("Error desconocido al eliminar la población");
     }
   }
   const updatePopulation = async (id: string, data: Partial<Population>) => {
     try {
       await updateDoc(doc(db, "populations", id), data);
-    } catch (error: any) {
-      throw new Error("Error al actualizar la población: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al actualizar la población: " + error.message);
+      }
+      throw new Error("Error desconocido al actualizar la población");
     }
   }
   const getPopulation = async (id: string): Promise<Population> => {
@@ -53,8 +62,11 @@ const usePopulations = () => {
       };
 
       return population;
-    } catch (error: any) {
-      throw new Error("Error al obtener la población: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al obtener la población: " + error.message);
+      }
+      throw new Error("Error desconocido al obtener la población");
     }
   };
   return { createPopulation, deletePopulation, updatePopulation, getPopulation };

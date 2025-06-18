@@ -15,7 +15,7 @@ import {
   SidebarMenuItem,
   SidebarHeader,
 } from "@/components/helpers/components/ui/sidebar";
-import { Home, UserRoundPlus, Car, BellPlus, History, MapPin, LogOut } from "lucide-react";
+import { Home, UserRoundPlus, Car, BellPlus, History, MapPin, LogOut, BarChart } from "lucide-react";
 import { auth } from "@/config/firebase.config";
 import { signOut } from "firebase/auth";
 import charqteriaLogo from "../../../../assets/logo-charqteria-blanco.png";
@@ -50,6 +50,11 @@ const items = [
     title: "Historial de sesiones",
     url: "/admin/history-sessions",
     icon: History,
+  },
+  {
+    title: "Rendimiento de usuarios",
+    url: "/admin/performance",
+    icon: BarChart,
   },
 ]
 

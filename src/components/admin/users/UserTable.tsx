@@ -30,7 +30,7 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
               <TableCell className="text-center text-neutral-300">{user.id}</TableCell>
               <TableCell className="text-center text-white font-medium">{user.name}</TableCell>
               <TableCell className="text-center text-neutral-300">{user.email}</TableCell>
-              <TableCell className="text-center text-neutral-500">••••••••</TableCell>
+              <TableCell className="text-center text-neutral-500">{user.password}</TableCell>
               <TableCell className="text-center">
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -47,7 +47,7 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+                    className="border-yellow-500/50 text-neutral-800 hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 cursor-pointer"
                     onClick={() => onEdit(user.id)}
                   >
                     Editar
@@ -55,7 +55,7 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300"
+                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300 cursor-pointer"
                     onClick={() => onDelete(user.id)}
                   >
                     Eliminar

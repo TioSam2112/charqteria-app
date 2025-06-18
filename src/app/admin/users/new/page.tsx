@@ -46,9 +46,13 @@ const CreateNewUserPage = () => {
     try {
       await registerUser(data.name, data.email, data.password, data.rol)
       router.push("/admin/users")
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error durante el registro:", error)
-      setError(error.message || "Error al registrar usuario")
+      if (error instanceof Error) {
+        setError(error.message || "Error al registrar usuario")
+      } else {
+        setError("Error desconocido al registrar usuario")
+      }
     } finally {
       setLoading(false)
     }

@@ -15,8 +15,12 @@ const useFetchingPopulations = () => {
         ...doc.data(),
       })) as Population[];
       setPopulations(populationsData);
-    } catch (err: any) {
-      setError("Error cargando poblaciones: " + err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError("Error cargando poblaciones: " + err.message);
+      } else {
+        setError("Error desconocido al cargar poblaciones");
+      }
     }
   };
 

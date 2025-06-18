@@ -7,8 +7,11 @@ const useCreateSession = () => {
     try {
       const docRef = await addDoc(collection(db, "sessions"), sessionData);
       return docRef.id;
-    } catch (error: any) {
-      throw new Error("Error al crear la sesión: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al crear la sesión: " + error.message);
+      }
+      throw new Error("Error desconocido al crear la sesión");
     }
   }
 

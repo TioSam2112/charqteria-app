@@ -7,24 +7,33 @@ const useVehicle = () => {
     try {
       const docRef = await addDoc(collection(db, "vehicles"), vehicleData);
       return docRef.id;
-    } catch (error: any) {
-      throw new Error("Error al crear el vehículo: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al crear el vehículo: " + error.message);
+      }
+      throw new Error("Error desconocido al crear el vehículo");
     }
   };
 
   const deleteVehicle = async (id: string) => {
     try {
       await deleteDoc(doc(db, "vehicles", id));
-    } catch (error: any) {
-      throw new Error("Error al eliminar el vehículo: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al eliminar el vehículo: " + error.message);
+      }
+      throw new Error("Error desconocido al eliminar el vehículo");
     }
   };
 
   const updateVehicle = async (id: string, data: Partial<Vehicle>) => {
     try {
       await updateDoc(doc(db, "vehicles", id), data);
-    } catch (error: any) {
-      throw new Error("Error al actualizar el vehículo: " + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new Error("Error al actualizar el vehículo: " + error.message);
+      }
+      throw new Error("Error desconocido al actualizar el vehículo");
     }
   };
 
@@ -58,8 +67,8 @@ const useVehicle = () => {
       };
 
       return vehicle;
-    } catch (error: any) {
-      if (error.message) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message) {
         throw new Error(`Error al obtener el vehículo: ${error.message}`);
       }
       throw new Error("Error desconocido al obtener el vehículo");

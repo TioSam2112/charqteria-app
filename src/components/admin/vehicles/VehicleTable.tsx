@@ -61,7 +61,7 @@ export const VehicleTable = ({ vehicles, onEdit, onDelete }: VehicleTableProps) 
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+                    className="border-yellow-500/50 text-neutral-800 hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 cursor-pointer"
                     onClick={() => onEdit(vehicle.id)}
                   >
                     Editar
@@ -69,7 +69,7 @@ export const VehicleTable = ({ vehicles, onEdit, onDelete }: VehicleTableProps) 
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300"
+                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300 cursor-pointer"
                     onClick={() => onDelete(vehicle.id)}
                   >
                     Eliminar

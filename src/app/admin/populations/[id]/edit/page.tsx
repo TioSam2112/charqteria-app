@@ -35,8 +35,12 @@ const EditPopulationPage = ({ params }: { params: { id: string } }) => {
           name: populationData.name,
         })
         setIsInitialLoad(false)
-      } catch (error: any) {
-        setError("Error al cargar la población: " + error.message)
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          setError("Error al cargar la población: " + error.message)
+        } else {
+          setError("Error desconocido al cargar la población")
+        }
       }
     }
     loadPopulation()
@@ -48,8 +52,12 @@ const EditPopulationPage = ({ params }: { params: { id: string } }) => {
     try {
       await updatePopulation(id, data)
       router.push("/admin/populations")
-    } catch (error: any) {
-      setError(error.message || "Error al actualizar la población")
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setError(error.message || "Error al actualizar la población")
+      } else {
+        setError("Error desconocido al actualizar la población")
+      }
     } finally {
       setLoading(false)
     }

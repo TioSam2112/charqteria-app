@@ -158,7 +158,7 @@ export default function NewVehiclePage() {
               <div className="flex gap-4 pt-4">
                 <Button
                   type="submit"
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-3 rounded-xl transition-all duration-300"
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Crear vehículo
                 </Button>
@@ -166,7 +166,7 @@ export default function NewVehiclePage() {
                   type="button"
                   variant="outline"
                   onClick={() => router.back()}
-                  className="border-white/20 text-white hover:bg-white/10 px-8 py-3 rounded-xl transition-all duration-300"
+                  className="border-white/20 text-black hover:bg-white/10 hover:text-neutral-400 px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Cancelar
                 </Button>

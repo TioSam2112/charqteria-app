@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { Loader2 } from "lucide-react"
@@ -18,7 +18,7 @@ const formSchema = z.object({
   password: z.string().min(6),
 })
 
-export default function Home() {
+function HomeContent() {
   const router = useRouter()
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get('redirectTo');
@@ -163,5 +163,13 @@ export default function Home() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="text-white text-center mt-10">Cargando...</div>}>
+      <HomeContent />
+    </Suspense>
   )
 }

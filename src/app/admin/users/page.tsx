@@ -27,8 +27,12 @@ const UsersPage = () => {
           ...doc.data(),
         })) as User[]
         setUsers(usersData)
-      } catch (error: any) {
-        setError("Error cargando usuarios: " + error.message)
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          setError("Error cargando usuarios: " + error.message)
+        } else {
+          setError("Error desconocido al cargar usuarios")
+        }
       }
     }
 
@@ -45,8 +49,12 @@ const UsersPage = () => {
         await deleteUser(userToDelete)
         setUserToDelete(null)
         router.refresh()
-      } catch (error: any) {
-        setError(error.message)
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          setError(error.message)
+        } else {
+          setError("Error desconocido al eliminar usuario")
+        }
       }
     } else {
       setUserToDelete(null)

@@ -15,8 +15,12 @@ const useFetchingNovelties = () => {
         ...doc.data(),
       })) as Novelty[];
       setNovelties(noveltiesData);
-    } catch (err: any) {
-      setError("Error cargando novedades: " + err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError("Error cargando novedades: " + err.message);
+      } else {
+        setError("Error desconocido al cargar novedades");
+      }
     }
   };
 

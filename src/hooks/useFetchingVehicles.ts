@@ -16,8 +16,12 @@ const useFetchingVehicles = () => {
         ...doc.data(),
       })) as Vehicle[];
       setVehicles(vehiclesData);
-    } catch (err: any) {
-      setError("Error cargando vehículos: " + err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError("Error cargando vehículos: " + err.message);
+      } else {
+        setError("Error desconocido al cargar vehículos");
+      }
     }
   };
 

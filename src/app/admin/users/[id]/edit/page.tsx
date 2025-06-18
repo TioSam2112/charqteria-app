@@ -59,8 +59,12 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
           rol: userData.rol,
         });
         setIsInitialLoad(false)
-      } catch (error) {
-        setError("Error al cargar usuario", error);
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          setError("Error al cargar usuario: " + error.message);
+        } else {
+          setError("Error desconocido al cargar usuario");
+        }
       }
     };
     loadUser();
@@ -72,12 +76,14 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
     try {
       await updateUser(id, data.username, data.password, data.rol);
       router.push("/admin/users");
-    } catch (error: any) {
-      if (error.message.includes("vuelve a iniciar sesión")) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message.includes("vuelve a iniciar sesión")) {
         // Si necesita reautenticación, redirigir al login
         router.push("/login?redirect=/admin/users/" + id + "/edit");
-      } else {
+      } else if (error instanceof Error) {
         setError(error.message || "Error al actualizar usuario");
+      } else {
+        setError("Error desconocido al actualizar usuario");
       }
     } finally {
       setLoading(false);

@@ -72,14 +72,14 @@ const NewNoveltyPage = () => {
                           <SelectValue placeholder="Selecciona un tipo de novedad" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="bg-black/90 border-white/10">
-                        <SelectItem value={noveltyTypeEnum.ADDITION}>
+                      <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                        <SelectItem value={noveltyTypeEnum.ADDITION} className="text-white hover:bg-yellow-500/20">
                           {noveltyTypeEnum.ADDITION}
                         </SelectItem>
-                        <SelectItem value={noveltyTypeEnum.NEUTRAL}>
+                        <SelectItem value={noveltyTypeEnum.NEUTRAL} className="text-white hover:bg-yellow-500/20">
                           {noveltyTypeEnum.NEUTRAL}
                         </SelectItem>
-                        <SelectItem value={noveltyTypeEnum.DISCOUNT}>
+                        <SelectItem value={noveltyTypeEnum.DISCOUNT} className="text-white hover:bg-yellow-500/20">
                           {noveltyTypeEnum.DISCOUNT}
                         </SelectItem>
                       </SelectContent>

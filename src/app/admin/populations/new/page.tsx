@@ -26,8 +26,12 @@ const NewPopulationPage = () => {
     try {
       await createPopulation(data)
       router.push("/admin/populations")
-    } catch (error: any) {
-      setError(error.message)
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setError(error.message)
+      } else {
+        setError("Error desconocido al crear población")
+      }
     }
   }
 
