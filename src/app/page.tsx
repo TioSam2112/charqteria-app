@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, Suspense } from "react"
+import { useState, Suspense, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { Loader2 } from "lucide-react"
@@ -12,6 +12,9 @@ import { Button } from "@/components/helpers/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/helpers/components/ui/form"
 import { Input } from "@/components/helpers/components/ui/input"
 import charqteriaLogo from "../../assets/logo-charqteria-blanco.png"
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogAction, AlertDialogCancel, AlertDialogTitle, AlertDialogDescription } from "@/components/helpers/components/ui/alert-dialog"
+import { auth } from "@/config/firebase.config"
+import { getUserById } from "@/lib/repositories/auth-register"
 
 const formSchema = z.object({
   username: z.string().email(),
@@ -26,6 +29,8 @@ function HomeContent() {
   const { authenticateAndFetchUserRole } = useLogin()
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const [role, setRole] = useState<string | null>(null)
+  const [showDialog, setShowDialog] = useState(false)
 
   const form = useForm({
     resolver: zodResolver(formSchema),
@@ -34,6 +39,23 @@ function HomeContent() {
       password: "",
     },
   })
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        const userData = await getUserById(user.uid)
+        const userRole = userData?.rol || "ruta"
+        setRole(userRole)
+        
+        if (userRole === "admin") {
+          setShowDialog(true)
+        } else if (userRole === "ruta" && !showDialog) {
+          router.push("/create-session")
+        }
+      }
+    })
+    return () => unsubscribe()
+  }, [router, showDialog])
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     setLoading(true)
@@ -44,7 +66,8 @@ function HomeContent() {
       console.log("Usuario logueado:", data.username)
 
       if (rol === "admin") {
-        router.push("/admin")
+        setRole("admin")
+        setShowDialog(true)
       } else {
         // Si hay una URL de redirección, usarla
         if (redirectTo) {
@@ -59,6 +82,16 @@ function HomeContent() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleGoToAdmin = () => {
+    setShowDialog(false)
+    router.push("/admin")
+  }
+
+  const handleGoToCreateSession = () => {
+    setShowDialog(false)
+    router.push("/create-session")
   }
 
   return (
@@ -162,6 +195,24 @@ function HomeContent() {
           </div>
         </div>
       </div>
+
+      {/* AlertDialog solo para admin */}
+      {role === "admin" && (
+        <AlertDialog open={showDialog}>
+          <AlertDialogContent>
+            <AlertDialogTitle className="text-lg font-bold mb-2">
+              ¿Qué deseas hacer?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="mb-4">
+              Como administrador puedes ir al panel o crear una sesión para repartir pedidos.
+            </AlertDialogDescription>
+            <div className="flex gap-4 justify-end">
+              <AlertDialogAction onClick={handleGoToAdmin}>Ir al panel admin</AlertDialogAction>
+              <AlertDialogAction onClick={handleGoToCreateSession}>Crear sesión</AlertDialogAction>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   )
 }

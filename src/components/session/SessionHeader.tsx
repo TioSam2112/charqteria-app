@@ -39,10 +39,12 @@ export const SessionHeader = ({ session, onShare }: SessionHeaderProps) => {
     try {
       // Actualizar el estado de la sesión a completed
       const sessionRef = doc(db, "sessions", session.id)
+      console.log(sessionRef)
       await updateDoc(sessionRef, {
         status: "completed",
         endTime: new Date(),
       })
+      console.log("Sesión finalizada")
 
       // Cerrar sesión y redirigir al login
       await auth.signOut()
