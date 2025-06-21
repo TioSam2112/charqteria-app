@@ -39,15 +39,6 @@ export default function SessionPage() {
     return () => unsubscribe()
   }, [router, id, session])
 
-  // Verificar si la sesión está completada
-  useEffect(() => {
-    if (session?.status === "completed") {
-      // Cerrar sesión y redirigir al login
-      auth.signOut()
-      router.push("/")
-    }
-  }, [session, router])
-
   useEffect(() => {
     setShareUrl(window.location.href)
   }, [])
