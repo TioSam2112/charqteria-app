@@ -3,7 +3,7 @@ export interface User {
   name: string;
   email: string;
   password: string;
-  rol: string;
+  rol: "admin" | "ruta" | "control_cambios";
 }
 
 export interface Vehicle {
@@ -18,6 +18,7 @@ export interface Vehicle {
 export interface Population {
   id: string;
   name: string;
+  description: string;
 }
 
 export interface Session {
@@ -35,6 +36,12 @@ export interface Session {
     id: string;
     name: string;
     joinedAt: Date;
+  }[];
+  pendingInvitations?: {
+    userId: string;
+    userName: string;
+    userEmail: string;
+    invitedAt: Date;
   }[];
 }
 
@@ -54,4 +61,7 @@ export interface NoveltyOnSession {
   value: number;
   createdAt: string;
   updatedAt?: string;
+  hasChange?: boolean;
+  changeReviewedBy?: string;
+  changeReviewedAt?: string;
 }

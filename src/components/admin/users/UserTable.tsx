@@ -36,10 +36,12 @@ export const UsersTable = ({ users, onEdit, onDelete }: UsersTableProps) => {
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     user.rol === "admin"
                       ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
+                      : user.rol === "control_cambios"
+                      ? "bg-green-500/20 text-green-400 border border-green-500/30"
                       : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
                   }`}
                 >
-                  {user.rol}
+                  {user.rol === "control_cambios" ? "Control de Cambios" : user.rol}
                 </span>
               </TableCell>
               <TableCell className="text-center">

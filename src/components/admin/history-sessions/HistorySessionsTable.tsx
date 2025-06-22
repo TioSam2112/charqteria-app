@@ -4,7 +4,7 @@ import { Button } from "@/components/helpers/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/helpers/components/ui/table"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock } from "lucide-react"
+import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock, Trash2 } from "lucide-react"
 
 interface Session {
   id: string
@@ -20,9 +20,10 @@ interface Session {
 interface HistorySessionsTableProps {
   sessions: Session[]
   onViewDetails: (sessionId: string) => void
+  onDelete: (sessionId: string) => void
 }
 
-export const HistorySessionsTable = ({ sessions, onViewDetails }: HistorySessionsTableProps) => {
+export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: HistorySessionsTableProps) => {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       active: { color: "bg-green-500/20 text-green-400 border-green-500/30", icon: Clock },
@@ -110,15 +111,26 @@ export const HistorySessionsTable = ({ sessions, onViewDetails }: HistorySession
                 </span>
               </TableCell>
               <TableCell>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
-                  onClick={() => onViewDetails(session.id)}
-                >
-                  <Eye className="w-4 h-4 mr-2" />
-                  Ver detalles
-                </Button>
+                <div className="flex gap-2 justify-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+                    onClick={() => onViewDetails(session.id)}
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Ver detalles
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300"
+                    onClick={() => onDelete(session.id)}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Eliminar
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}

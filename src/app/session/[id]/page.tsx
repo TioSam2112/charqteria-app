@@ -15,8 +15,7 @@ import { SessionSummary } from "@/components/session/SessionSummary"
 export default function SessionPage() {
   const { id } = useParams()
   const router = useRouter()
-  const { session, isLoading, error, addNovelty, editNovelty, deleteNovelty } = useSession(id as string)
-  const [shareUrl, setShareUrl] = useState("")
+  const { session, isLoading, error, addNovelty, editNovelty, deleteNovelty, completeSession } = useSession(id as string)
   const { novelties: noveltyTypes } = useFetchingNovelties()
   const [formStatus, setFormStatus] = useState<"idle" | "success" | "error" | "loading">("idle")
   const [formMsg, setFormMsg] = useState("")
@@ -28,20 +27,17 @@ export default function SessionPage() {
     // Verificar si el usuario está autenticado
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (!user) {
-        // Si no está autenticado, redirigir al login con la URL de preview si no es el creador
-        const redirectPath =
-          session && session.creatorId !== undefined && auth.currentUser?.uid !== session.creatorId
-            ? `/shared-session/${id}`
-            : `/session/${id}`
-        router.push(`/?redirectTo=${encodeURIComponent(redirectPath)}`)
+        // Si no está autenticado, redirigir al login
+        // const redirectPath =
+        //   session && session.creatorId !== undefined && auth.currentUser?.uid !== session.creatorId
+        //     ? `/shared-session/${id}`
+        //     : `/session/${id}`
+        // router.push(`/?redirectTo=${encodeURIComponent(redirectPath)}`)
+        router.push("/")
       }
     })
     return () => unsubscribe()
   }, [router, id, session])
-
-  useEffect(() => {
-    setShareUrl(window.location.href)
-  }, [])
 
   // Obtener nombre del registrador
   useEffect(() => {
@@ -78,17 +74,18 @@ export default function SessionPage() {
       session.creatorId !== auth.currentUser.uid &&
       !session.participants?.some((p: any) => p.id === auth.currentUser?.uid)
     ) {
-      router.push(`/shared-session/${id}`)
+      // router.push(`/shared-session/${id}`)
+      router.push("/")
     }
   }, [session, id, router])
 
-  const handleShare = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      alert("Enlace copiado al portapapeles")
-    } catch (err) {
-      console.error("Error al copiar:", err)
-    }
+  const handleInvite = () => {
+    setFormStatus("success")
+    setFormMsg("Usuarios invitados exitosamente")
+    setTimeout(() => {
+      setFormStatus("idle")
+      setFormMsg("")
+    }, 3000)
   }
 
   // Manejar submit
@@ -170,7 +167,7 @@ export default function SessionPage() {
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl"></div>
       </div>
 
-      <SessionHeader session={session} onShare={handleShare} />
+      <SessionHeader session={session} onInvite={handleInvite} onCompleteSession={completeSession} />
 
       <main className="pt-24 relative z-10">
         <div className="container mx-auto px-4 h-full">

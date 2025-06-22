@@ -47,7 +47,7 @@ function HomeContent() {
         const userRole = userData?.rol || "ruta"
         setRole(userRole)
         
-        if (userRole === "admin") {
+        if (userRole === "admin" || userRole === "control_cambios") {
           setShowDialog(true)
         } else if (userRole === "ruta" && !showDialog) {
           router.push("/create-session")
@@ -65,8 +65,8 @@ function HomeContent() {
       document.cookie = `token=${token}; path=/;`
       console.log("Usuario logueado:", data.username)
 
-      if (rol === "admin") {
-        setRole("admin")
+      if (rol === "admin" || rol === "control_cambios") {
+        setRole(rol)
         setShowDialog(true)
       } else {
         // Si hay una URL de redirección, usarla
@@ -196,15 +196,18 @@ function HomeContent() {
         </div>
       </div>
 
-      {/* AlertDialog solo para admin */}
-      {role === "admin" && (
+      {/* AlertDialog para admin y control_cambios */}
+      {(role === "admin" || role === "control_cambios") && (
         <AlertDialog open={showDialog}>
           <AlertDialogContent>
             <AlertDialogTitle className="text-lg font-bold mb-2">
               ¿Qué deseas hacer?
             </AlertDialogTitle>
             <AlertDialogDescription className="mb-4">
-              Como administrador puedes ir al panel o crear una sesión para repartir pedidos.
+              {role === "admin" 
+                ? "Como administrador puedes ir al panel o crear una sesión para repartir pedidos."
+                : "Como control de cambios puedes ir al panel o crear una sesión para repartir pedidos."
+              }
             </AlertDialogDescription>
             <div className="flex gap-4 justify-end">
               <AlertDialogAction onClick={handleGoToAdmin}>Ir al panel admin</AlertDialogAction>

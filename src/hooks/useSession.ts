@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
-import { doc, getDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore'
+import { useRouter } from 'next/navigation'
+import { doc, getDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove, deleteDoc } from 'firebase/firestore'
 import { db } from '@/config/firebase.config'
 import { Session } from '@/types/globals'
 import { v4 as uuidv4 } from 'uuid'
 import { NoveltyOnSession } from '@/types/globals'
+import { auth } from '@/config/firebase.config'
 
 export const useSession = (sessionId: string) => {
+  const router = useRouter()
   const [session, setSession] = useState<Session | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
@@ -16,7 +19,20 @@ export const useSession = (sessionId: string) => {
     const sessionRef = doc(db, 'sessions', sessionId);
     const unsubscribe = onSnapshot(sessionRef, (sessionDoc) => {
       if (sessionDoc.exists()) {
-        setSession({ id: sessionDoc.id, ...sessionDoc.data() } as Session)
+        const sessionData = { id: sessionDoc.id, ...sessionDoc.data() } as Session
+        setSession(sessionData)
+        
+        // Si la sesión se completó y el usuario actual es participante o creador, cerrar sesión
+        if (sessionData.status === 'completed' && auth.currentUser) {
+          const isCreator = sessionData.creatorId === auth.currentUser?.uid
+          const isParticipant = sessionData.participants?.some(p => p.id === auth.currentUser?.uid)
+          
+          if (isCreator || isParticipant) {
+           auth.signOut().then(() => {
+            router.push('/')
+           })
+          }
+        }
       } else {
         setSession(null)
       }
@@ -61,5 +77,22 @@ export const useSession = (sessionId: string) => {
     });
   };
 
-  return { session, isLoading, error, addNovelty, editNovelty, deleteNovelty }
+  // Finalizar sesión
+  const completeSession = async () => {
+    if (!sessionId) return;
+    const sessionRef = doc(db, 'sessions', sessionId);
+    await updateDoc(sessionRef, {
+      status: 'completed',
+      endTime: new Date(),
+    });
+  };
+
+  // Eliminar sesión
+  const deleteSession = async () => {
+    if (!sessionId) return;
+    const sessionRef = doc(db, 'sessions', sessionId);
+    await deleteDoc(sessionRef);
+  };
+
+  return { session, isLoading, error, addNovelty, editNovelty, deleteNovelty, completeSession, deleteSession }
 } 

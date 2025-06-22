@@ -27,7 +27,9 @@ import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
 import { Car, MapPin, DollarSign, User } from "lucide-react"
 import { log } from "node:console"
 import useActiveSessions from "@/hooks/useActiveSessions"
+import usePendingSessions from "@/hooks/usePendingSessions"
 import { ActiveSessions } from "@/components/session/ActiveSessions"
+import { PendingSessions } from "@/components/session/PendingSessions"
 
 const CreateSessionPage = () => {
   const [amountDisplay, setAmountDisplay] = useState("");
@@ -36,6 +38,7 @@ const CreateSessionPage = () => {
   const { populations } = useFetchingPopulations();
   const { createSession } = useCreateSession();
   const { activeSessions, isLoading: isLoadingSessions } = useActiveSessions();
+  const { pendingSessions, isLoading: isLoadingPending } = usePendingSessions();
   const router = useRouter();
 
   const form = useForm<CreateSessionFormValues>({
@@ -121,6 +124,9 @@ const CreateSessionPage = () => {
               <span className="text-yellow-500"> ruta de trabajo</span>
             </p>
           </div>
+
+          {/* Sesiones Pendientes */}
+          {!isLoadingPending && <PendingSessions sessions={pendingSessions} />}
 
           {/* Sesiones Activas */}
           {!isLoadingSessions && <ActiveSessions sessions={activeSessions} />}
@@ -262,7 +268,7 @@ const CreateSessionPage = () => {
                   className="w-full h-12 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25 mt-8 disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 justify-center">
                       <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
                       <span>Creando sesión...</span>
                     </div>
