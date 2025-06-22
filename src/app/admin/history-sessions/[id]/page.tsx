@@ -42,6 +42,9 @@ interface SessionDetails {
     population: string
     value: number
     detail: string
+    hasChange?: boolean
+    changeReviewedBy?: string
+    changeReviewedAt?: string
   }>
   route: Array<string>
   amount: number
@@ -99,6 +102,9 @@ const SessionDetailsPage = () => {
             population: novelty.population || "",
             value: novelty.value || 0,
             detail: novelty.detail || "",
+            hasChange: novelty.hasChange,
+            changeReviewedBy: novelty.changeReviewedBy,
+            changeReviewedAt: novelty.changeReviewedAt,
           })),
           route: data.route || [],
           amount: data.amount || 0,

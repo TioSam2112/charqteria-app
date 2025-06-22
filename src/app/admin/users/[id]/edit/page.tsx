@@ -27,7 +27,7 @@ import {
 const formSchema = z.object({
   username: z.string().email(),
   password: z.string().min(6),
-  rol: z.enum(["admin", "ruta"]),
+  rol: z.enum(["admin", "ruta", "control_cambios"]),
 });
 
 export default function EditUserPage({ params }: { params: { id: string } }) {
@@ -156,6 +156,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
                       <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
                         <SelectItem value="admin" className="text-white hover:bg-yellow-500/20">Administrador</SelectItem>
                         <SelectItem value="ruta" className="text-white hover:bg-yellow-500/20">Ruta</SelectItem>
+                        <SelectItem value="control_cambios" className="text-white hover:bg-yellow-500/20">Control de Cambios</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage className="text-red-400" />

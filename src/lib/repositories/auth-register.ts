@@ -6,6 +6,7 @@ import {
   updateEmail,
 } from "firebase/auth";
 import { doc, setDoc, deleteDoc, getDoc } from "firebase/firestore";
+import type { User } from "@/types/globals";
 
 const login = async (username: string, password: string) => {
   return await signInWithEmailAndPassword(auth, username, password);
@@ -57,10 +58,10 @@ const deleteUserAccount = async (uid: string) => {
   await deleteUser(user);
 };
 
-const getUserById = async (uid: string) => {
+const getUserById = async (uid: string): Promise<User> => {
   const userDoc = await getDoc(doc(db, "users", uid));
   if (!userDoc.exists()) throw new Error("Usuario no encontrado");
-  return { id: userDoc.id, ...userDoc.data() };
+  return { id: userDoc.id, ...userDoc.data() } as User;
 };
 
 export { login, register, updateUserData, deleteUserAccount, getUserById };

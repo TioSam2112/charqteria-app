@@ -18,7 +18,6 @@ const useActiveSessions = () => {
         const sessionsRef = collection(db, 'sessions');
         const q = query(
           sessionsRef,
-          where('creatorId', '==', auth.currentUser.uid),
           where('status', '==', 'active')
         );
         
@@ -28,7 +27,15 @@ const useActiveSessions = () => {
           ...doc.data()
         })) as Session[];
         
-        setActiveSessions(sessions);
+        // Filtrar sesiones donde el usuario es creador o participante
+        const userActiveSessions = sessions.filter(session => {
+          const isCreator = session.creatorId === auth.currentUser?.uid;
+          const isParticipant = session.participants?.some(p => p.id === auth.currentUser?.uid);
+          
+          return isCreator || isParticipant;
+        });
+        
+        setActiveSessions(userActiveSessions);
       } catch (err) {
         setError(err as Error);
       } finally {

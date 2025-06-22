@@ -5,12 +5,16 @@ import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { SessionSummary } from "@/components/session/SessionSummary"
 import type { NoveltyOnSession } from "@/types/globals"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { doc, updateDoc } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
 import { auth } from "@/config/firebase.config"
 import { Button } from "@/components/helpers/components/ui/button"
 import { CheckCircle, Printer, FileText, Calendar, Car, User, Users, DollarSign, MapPin } from "lucide-react"
+import { ChangeCheck } from "./ChangeCheck"
+import useUserRole from "@/hooks/useUserRole"
+import { NoveltyFilter } from "./NoveltyFilter"
+import useFetchingNovelties from "@/hooks/useFetchingNovelties"
 
 interface Participant {
   name: string
@@ -38,6 +42,9 @@ interface Novelty {
   population?: string
   value?: number
   detail?: string
+  hasChange?: boolean
+  changeReviewedBy?: string
+  changeReviewedAt?: string
 }
 
 interface SessionDetails {
@@ -61,10 +68,27 @@ interface InformeFinalTableProps {
 
 export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
   const [isReviewed, setIsReviewed] = useState(false)
+  const { userRole } = useUserRole()
+  const { novelties } = useFetchingNovelties()
+  const [selectedNovelty, setSelectedNovelty] = useState("all")
+  const [filteredNovelties, setFilteredNovelties] = useState(session.novelties)
+
+  // Filtrar novedades cuando cambie el filtro o las novedades de la sesión
+  useEffect(() => {
+    if (selectedNovelty === "all") {
+      setFilteredNovelties(session.novelties)
+      return
+    }
+
+    const filtered = session.novelties.filter(novelty => 
+      novelty.type === selectedNovelty
+    )
+    setFilteredNovelties(filtered)
+  }, [selectedNovelty, session.novelties])
 
   // Agrupar novedades por población si existe el campo
   const groupedNovelties: Record<string, Novelty[]> = {}
-  session.novelties.forEach((nov) => {
+  filteredNovelties.forEach((nov) => {
     const pop = nov.population || "Sin población"
     if (!groupedNovelties[pop]) groupedNovelties[pop] = []
     groupedNovelties[pop].push(nov)
@@ -98,6 +122,19 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
 
   const handlePrint = () => {
     window.print()
+  }
+
+  const handleUpdate = () => {
+    // Recargar los datos de la sesión
+    window.location.reload()
+  }
+
+  const handleNoveltyChange = (novelty: string) => {
+    setSelectedNovelty(novelty)
+  }
+
+  const handleClearFilter = () => {
+    setSelectedNovelty("all")
   }
 
   return (
@@ -174,10 +211,18 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       {/* Tabla de novedades */}
       <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-8">
         <div className="p-4 border-b border-white/10">
-          <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <FileText className="w-5 h-5 text-yellow-500" />
-            Detalle de Novedades
-          </h3>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h3 className="text-xl font-bold text-white flex items-center gap-2">
+              <FileText className="w-5 h-5 text-yellow-500" />
+              Detalle de Novedades
+            </h3>
+            <NoveltyFilter
+              novelties={novelties}
+              selectedNovelty={selectedNovelty}
+              onNoveltyChange={handleNoveltyChange}
+              onClearFilter={handleClearFilter}
+            />
+          </div>
         </div>
         <div className="overflow-x-auto">
           <Table>
@@ -189,35 +234,69 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                 <TableHead className="text-yellow-400 font-semibold">Novedad</TableHead>
                 <TableHead className="text-yellow-400 font-semibold">Valor</TableHead>
                 <TableHead className="text-yellow-400 font-semibold">Detalle</TableHead>
+                <TableHead className="text-yellow-400 font-semibold">Cambio</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {Object.entries(groupedNovelties).map(([population, novs]) =>
-                novs.map((nov) => (
-                  <TableRow
-                    key={nov.id}
-                    className="border-white/10 hover:bg-yellow-500/5 transition-colors duration-200"
-                  >
-                    <TableCell className="text-neutral-300">{nov.createdBy?.name || "-"}</TableCell>
-                    <TableCell className="text-white font-medium">{nov.client || "-"}</TableCell>
-                    <TableCell>
-                      <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium">
-                        {population}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium">
-                        {nov.type}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-green-400 font-semibold">
-                      {nov.value !== undefined
-                        ? nov.value.toLocaleString("es-CO", { style: "currency", currency: "COP" })
-                        : "-"}
-                    </TableCell>
-                    <TableCell className="text-neutral-300">{nov.detail || nov.description || "-"}</TableCell>
-                  </TableRow>
-                )),
+              {Object.keys(groupedNovelties).length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8">
+                    <div className="text-neutral-400">
+                      {selectedNovelty === "all" 
+                        ? "No hay novedades registradas en esta sesión"
+                        : `No hay novedades de tipo "${selectedNovelty}" en esta sesión`
+                      }
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                Object.entries(groupedNovelties).map(([population, novs]) =>
+                  novs.map((nov) => (
+                    <TableRow
+                      key={nov.id}
+                      className="border-white/10 hover:bg-yellow-500/5 transition-colors duration-200"
+                    >
+                      <TableCell className="text-neutral-300">{nov.createdBy?.name || "-"}</TableCell>
+                      <TableCell className="text-white font-medium">{nov.client || "-"}</TableCell>
+                      <TableCell>
+                        <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium">
+                          {population}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium">
+                          {nov.type}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-green-400 font-semibold">
+                        {nov.value !== undefined
+                          ? nov.value.toLocaleString("es-CO", { style: "currency", currency: "COP" })
+                          : "-"}
+                      </TableCell>
+                      <TableCell className="text-neutral-300">{nov.detail || nov.description || "-"}</TableCell>
+                      <TableCell>
+                        <ChangeCheck
+                          novelty={{
+                            id: nov.id,
+                            registrador: nov.createdBy?.name || "",
+                            client: nov.client || "",
+                            population: nov.population || "",
+                            noveltyType: nov.type,
+                            detail: nov.detail || nov.description || "",
+                            value: nov.value || 0,
+                            createdAt: nov.createdAt.toISOString(),
+                            hasChange: nov.hasChange,
+                            changeReviewedBy: nov.changeReviewedBy,
+                            changeReviewedAt: nov.changeReviewedAt,
+                          }}
+                          sessionId={session.id}
+                          userRole={userRole}
+                          onUpdate={handleUpdate}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )),
+                )
               )}
             </TableBody>
           </Table>
@@ -241,7 +320,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
               className="w-5 h-5 rounded border-white/20 bg-white/5 checked:bg-yellow-500 checked:border-yellow-500 focus:ring-yellow-500 focus:ring-2"
             />
             <label htmlFor="review" className="text-white font-medium">
-              Recibido y revisado por: <span className="text-yellow-400">{auth.currentUser?.email}</span>
+              Mercancía revisada y recibida por: <span className="text-yellow-400">{auth.currentUser?.email}</span>
             </label>
           </div>
           {isReviewed && (

@@ -21,7 +21,7 @@ const formSchema = z.object({
   name: z.string().min(1, "Nombre es requerido"),
   email: z.string().email(),
   password: z.string().min(6),
-  rol: z.enum(["admin", "ruta"]),
+  rol: z.enum(["admin", "ruta", "control_cambios"]),
 })
 
 const CreateNewUserPage = () => {
@@ -136,6 +136,9 @@ const CreateNewUserPage = () => {
                         </SelectItem>
                         <SelectItem value="ruta" className="text-white hover:bg-yellow-500/20">
                           Ruta
+                        </SelectItem>
+                        <SelectItem value="control_cambios" className="text-white hover:bg-yellow-500/20">
+                          Control de Cambios
                         </SelectItem>
                       </SelectContent>
                     </Select>
