@@ -10,8 +10,9 @@ import { doc, updateDoc } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
 import { auth } from "@/config/firebase.config"
 import { Button } from "@/components/helpers/components/ui/button"
-import { CheckCircle, Printer, FileText, Calendar, Car, User, Users, DollarSign, MapPin } from "lucide-react"
+import { CheckCircle, Printer, FileText, Calendar, Car, User, Users, DollarSign, MapPin, XCircle } from "lucide-react"
 import { ChangeCheck } from "./ChangeCheck"
+import { DescriptionCell } from "./DescriptionCell"
 import useUserRole from "@/hooks/useUserRole"
 import { NoveltyFilter } from "./NoveltyFilter"
 import useFetchingNovelties from "@/hooks/useFetchingNovelties"
@@ -34,6 +35,7 @@ interface Novelty {
   type: string
   description: string
   createdAt: Date
+  updatedAt?: Date
   createdBy: {
     name: string
     email: string
@@ -68,6 +70,8 @@ interface InformeFinalTableProps {
 
 export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
   const [isReviewed, setIsReviewed] = useState(false)
+  const [reviewedBy, setReviewedBy] = useState<string | null>(null)
+  const [reviewedAt, setReviewedAt] = useState<string | null>(null)
   const { userRole } = useUserRole()
   const { novelties } = useFetchingNovelties()
   const [selectedNovelty, setSelectedNovelty] = useState("all")
@@ -80,9 +84,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       return
     }
 
-    const filtered = session.novelties.filter(novelty => 
-      novelty.type === selectedNovelty
-    )
+    const filtered = session.novelties.filter((novelty) => novelty.type === selectedNovelty)
     setFilteredNovelties(filtered)
   }, [selectedNovelty, session.novelties])
 
@@ -106,15 +108,38 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     createdAt: nov.createdAt.toISOString(),
   }))
 
-  const handleReview = async (checked: boolean) => {
+  // Al cargar la sesión, establecer los datos de revisión si existen
+  useEffect(() => {
+    if (session && (session as any).reviewed !== undefined) {
+      setIsReviewed(!!(session as any).reviewed)
+      setReviewedBy((session as any).reviewedBy || null)
+      setReviewedAt((session as any).reviewedAt || null)
+    }
+  }, [session])
+
+  const handleReview = async (checked: boolean | null) => {
     try {
       const sessionRef = doc(db, "sessions", session.id)
-      await updateDoc(sessionRef, {
-        reviewed: checked,
-        reviewedBy: auth.currentUser?.email,
-        reviewedAt: new Date().toISOString(),
-      })
-      setIsReviewed(checked)
+      if (checked === null) {
+        // Quitar firma
+        await updateDoc(sessionRef, {
+          reviewed: false,
+          reviewedBy: null,
+          reviewedAt: null,
+        })
+        setIsReviewed(false)
+        setReviewedBy(null)
+        setReviewedAt(null)
+      } else {
+        await updateDoc(sessionRef, {
+          reviewed: checked,
+          reviewedBy: auth.currentUser?.email,
+          reviewedAt: new Date().toISOString(),
+        })
+        setIsReviewed(checked)
+        setReviewedBy(auth.currentUser?.email || null)
+        setReviewedAt(new Date().toISOString())
+      }
     } catch (error) {
       console.error("Error al actualizar el estado de revisión:", error)
     }
@@ -137,83 +162,95 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     setSelectedNovelty("all")
   }
 
+  // Lógica de permisos para el check de revisión
+  const currentUserEmail = auth.currentUser?.email
+  const isControlCambios = userRole === "control_cambios"
+  const isSigned = isReviewed && reviewedBy
+  const isSignedByCurrentUser = isSigned && reviewedBy === currentUserEmail
+  const canInteract = isControlCambios && (!isSigned || isSignedByCurrentUser)
+
   return (
-    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 mb-8 shadow-2xl">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-2xl">
+      <div className="responsive-header mb-6 sm:mb-8">
         <div className="flex items-center gap-3">
-          <FileText className="w-8 h-8 text-yellow-500" />
-          <h1 className="text-3xl font-bold text-white">Informe Final Poblaciones</h1>
+          <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
+          <h1 className="responsive-subtitle font-bold text-white">Informe Final Poblaciones</h1>
         </div>
         <Button
           onClick={handlePrint}
-          className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25"
+          className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 sm:px-6 py-2 sm:py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25"
         >
           <Printer className="w-4 h-4 mr-2" />
-          Imprimir Informe
+          <span className="hidden sm:inline">Imprimir Informe</span>
+          <span className="sm:hidden">Imprimir</span>
         </Button>
       </div>
 
       {/* Información de la sesión */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+      <div className="session-info-grid mb-6 sm:mb-8">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <MapPin className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Rutas</p>
+            <MapPin className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Rutas</p>
           </div>
-          <p className="text-white font-semibold">{session.route?.join(" → ") || "-"}</p>
+          <p className="text-white font-semibold text-sm sm:text-base">{session.route?.join(" → ") || "-"}</p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <Calendar className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Fecha</p>
+            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Fecha</p>
           </div>
-          <p className="text-white font-semibold">{format(session.createdAt, "d/M/yyyy", { locale: es })}</p>
+          <p className="text-white font-semibold text-sm sm:text-base">
+            {format(session.createdAt, "d/M/yyyy", { locale: es })}
+          </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <Car className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Vehículo</p>
+            <Car className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Vehículo</p>
           </div>
-          <p className="text-white font-semibold">{session.vehicle.plate || session.vehicle.model}</p>
+          <p className="text-white font-semibold text-sm sm:text-base">
+            {session.vehicle.plate || session.vehicle.model}
+          </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <User className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Encargado</p>
+            <User className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Encargado</p>
           </div>
-          <p className="text-white font-semibold">{session.creator.name}</p>
+          <p className="text-white font-semibold text-sm sm:text-base">{session.creator.name}</p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <Users className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Acompañantes</p>
+            <Users className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Acompañantes</p>
           </div>
-          <p className="text-white font-semibold">{session.participants.map((p) => p.name).join(", ") || "Ninguno"}</p>
+          <p className="text-white font-semibold text-sm sm:text-base">
+            {session.participants.map((p) => p.name).join(", ") || "Ninguno"}
+          </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className="w-4 h-4 text-yellow-500" />
-            <p className="text-neutral-400 text-sm font-medium">Total Venta</p>
+            <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+            <p className="text-neutral-400 text-xs sm:text-sm font-medium">Total Venta</p>
           </div>
-          <p className="text-yellow-400 font-bold text-lg">
+          <p className="text-yellow-400 font-bold text-base sm:text-lg">
             {session.amount ? session.amount.toLocaleString("es-CO", { style: "currency", currency: "COP" }) : "$0"}
           </p>
         </div>
       </div>
 
-      
-
       {/* Tabla de novedades */}
-      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-8">
-        <div className="p-4 border-b border-white/10">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <FileText className="w-5 h-5 text-yellow-500" />
+      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-6 sm:mb-8">
+        <div className="p-3 sm:p-4 border-b border-white/10">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
               Detalle de Novedades
             </h3>
             <NoveltyFilter
@@ -224,28 +261,47 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
             />
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="responsive-table-container">
           <Table>
             <TableHeader>
               <TableRow className="border-white/10">
-                <TableHead className="text-yellow-400 font-semibold">Registrador</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Cliente</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Población</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Novedad</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Valor</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Detalle</TableHead>
-                <TableHead className="text-yellow-400 font-semibold">Cambio</TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                  <span className="text-xs sm:text-sm">Registrador</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                  <span className="text-xs sm:text-sm">Cliente</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                  <span className="text-xs sm:text-sm">Población</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell">
+                  <span className="text-xs sm:text-sm">Novedad</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm mobile-hide-secondary">
+                  <span className="text-xs sm:text-sm">Valor</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold">
+                  <span className="text-xs sm:text-sm">Detalle</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide-primary">
+                  <span className="text-xs sm:text-sm">Registro</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide-primary">
+                  <span className="text-xs sm:text-sm">Actualizado</span>
+                </TableHead>
+                <TableHead className="text-yellow-400 font-semibold min-width-cell-lg">
+                  <span className="text-xs sm:text-sm">Cambio</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {Object.keys(groupedNovelties).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8">
-                    <div className="text-neutral-400">
-                      {selectedNovelty === "all" 
+                  <TableCell colSpan={9} className="text-center py-6 sm:py-8">
+                    <div className="text-neutral-400 text-sm sm:text-base">
+                      {selectedNovelty === "all"
                         ? "No hay novedades registradas en esta sesión"
-                        : `No hay novedades de tipo "${selectedNovelty}" en esta sesión`
-                      }
+                        : `No hay novedades de tipo "${selectedNovelty}" en esta sesión`}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -256,24 +312,43 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       key={nov.id}
                       className="border-white/10 hover:bg-yellow-500/5 transition-colors duration-200"
                     >
-                      <TableCell className="text-neutral-300">{nov.createdBy?.name || "-"}</TableCell>
-                      <TableCell className="text-white font-medium">{nov.client || "-"}</TableCell>
+                      <TableCell className="text-neutral-300 mobile-table-cell">
+                        <span className="text-xs sm:text-sm">{nov.createdBy?.name || "-"}</span>
+                      </TableCell>
+                      <TableCell className="text-white font-medium mobile-table-cell">
+                        <span className="text-xs sm:text-sm">{nov.client || "-"}</span>
+                      </TableCell>
                       <TableCell>
-                        <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium">
+                        <span className="px-1 sm:px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-[10px] sm:text-xs font-medium">
                           {population}
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium">
+                        <span className="px-1 sm:px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-[10px] sm:text-xs font-medium">
                           {nov.type}
                         </span>
                       </TableCell>
-                      <TableCell className="text-green-400 font-semibold">
-                        {nov.value !== undefined
-                          ? nov.value.toLocaleString("es-CO", { style: "currency", currency: "COP" })
-                          : "-"}
+                      <TableCell className="text-green-400 font-semibold mobile-table-cell mobile-hide-secondary">
+                        <span className="text-xs sm:text-sm">
+                          {nov.value !== undefined
+                            ? nov.value.toLocaleString("es-CO", { style: "currency", currency: "COP" })
+                            : "-"}
+                        </span>
                       </TableCell>
-                      <TableCell className="text-neutral-300">{nov.detail || nov.description || "-"}</TableCell>
+                      <TableCell>
+                        <DescriptionCell
+                          text={nov.detail || nov.description || ""}
+                          maxLength={window.innerWidth < 768 ? 80 : 120}
+                        />
+                      </TableCell>
+                      <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
+                        <span className="text-xs">{format(nov.createdAt, "dd/MM/yy HH:mm", { locale: es })}</span>
+                      </TableCell>
+                      <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
+                        <span className="text-xs">
+                          {nov.updatedAt ? format(new Date(nov.updatedAt), "dd/MM/yy HH:mm", { locale: es }) : "-"}
+                        </span>
+                      </TableCell>
                       <TableCell>
                         <ChangeCheck
                           novelty={{
@@ -285,6 +360,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                             detail: nov.detail || nov.description || "",
                             value: nov.value || 0,
                             createdAt: nov.createdAt.toISOString(),
+                            updatedAt: nov.updatedAt?.toISOString(),
                             hasChange: nov.hasChange,
                             changeReviewedBy: nov.changeReviewedBy,
                             changeReviewedAt: nov.changeReviewedAt,
@@ -304,30 +380,61 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Resumen de la sesión */}
-      <div className="mb-8 w-full">
+      <div className="mb-6 sm:mb-8 w-full">
         <SessionSummary initialAmount={session.amount || 0} novelties={noveltiesOnSession} />
       </div>
 
       {/* Sección de revisión */}
-      <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex items-center space-x-3">
-            <input
-              type="checkbox"
-              id="review"
-              checked={isReviewed}
-              onChange={(e) => handleReview(e.target.checked)}
-              className="w-5 h-5 rounded border-white/20 bg-white/5 checked:bg-yellow-500 checked:border-yellow-500 focus:ring-yellow-500 focus:ring-2"
-            />
-            <label htmlFor="review" className="text-white font-medium">
-              Mercancía revisada y recibida por: <span className="text-yellow-400">{auth.currentUser?.email}</span>
-            </label>
+      <div className="bg-white/5 rounded-xl p-4 sm:p-6 border border-white/10">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            {canInteract ? (
+              <>
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="checkbox"
+                    id="review"
+                    checked={isReviewed}
+                    onChange={(e) => handleReview(e.target.checked)}
+                    className="w-4 h-4 sm:w-5 sm:h-5 rounded border-white/20 bg-white/5 checked:bg-yellow-500 checked:border-yellow-500 focus:ring-yellow-500 focus:ring-2"
+                  />
+                  <label htmlFor="review" className="text-white font-medium text-sm sm:text-base">
+                    Mercancía revisada y recibida por:{" "}
+                    <span className="text-yellow-400">{isSigned ? reviewedBy : currentUserEmail}</span>
+                  </label>
+                </div>
+                {isSigned && (
+                  <button
+                    onClick={() => handleReview(null)}
+                    className="px-2 py-1 text-xs rounded bg-neutral-700 text-neutral-300 border border-white/10 hover:bg-red-500/20 hover:text-red-400 transition-all duration-200"
+                    title="Quitar firma"
+                  >
+                    Quitar firma
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center space-x-3">
+                  <span className="w-4 h-4 sm:w-5 sm:h-5 inline-block align-middle">
+                    {isReviewed ? (
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                    ) : (
+                      <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
+                    )}
+                  </span>
+                  <span className="text-white font-medium text-sm sm:text-base">
+                    Mercancía revisada y recibida por: <span className="text-yellow-400">{reviewedBy || "-"}</span>
+                  </span>
+                </div>
+              </>
+            )}
           </div>
-          {isReviewed && (
-            <div className="flex items-center gap-2 text-green-400 bg-green-500/10 px-3 py-2 rounded-lg border border-green-500/20">
-              <CheckCircle className="w-5 h-5" />
-              <span className="text-sm font-medium">
-                Revisado el {format(new Date(), "d/M/yyyy 'a las' HH:mm", { locale: es })}
+          {isReviewed && reviewedAt && (
+            <div className="flex items-center gap-2 text-green-400 bg-green-500/10 px-3 py-2 rounded-lg border border-green-500/20 w-fit">
+              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs sm:text-sm font-medium">
+                Revisado el {format(new Date(reviewedAt), "d/M/yyyy 'a las' HH:mm", { locale: es })}
               </span>
             </div>
           )}

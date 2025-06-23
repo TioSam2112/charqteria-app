@@ -64,4 +64,5 @@ export interface NoveltyOnSession {
   hasChange?: boolean;
   changeReviewedBy?: string;
   changeReviewedAt?: string;
+  isPending?: boolean;
 }

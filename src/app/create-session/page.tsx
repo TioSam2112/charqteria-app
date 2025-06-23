@@ -8,13 +8,7 @@ import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormLabel, FormItem, FormMessage } from "@/components/helpers/components/ui/form"
 import { Input } from "@/components/helpers/components/ui/input"
 import { Button } from "@/components/helpers/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/helpers/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/helpers/components/ui/select"
 import { createSessionSchema, type CreateSessionFormValues } from "@/lib/schemas/create-session"
 import { getUserById } from "@/lib/repositories/auth-register"
 import useFetchingVehicles from "@/hooks/useFetchingVehicles"
@@ -24,8 +18,7 @@ import useCreateSession from "@/hooks/useCreateSession"
 import { formatNumber } from "@/utils"
 import Image from "next/image"
 import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
-import { Car, MapPin, DollarSign, User } from "lucide-react"
-import { log } from "node:console"
+import { Car, MapPin, DollarSign, User, LogOut } from "lucide-react"
 import useActiveSessions from "@/hooks/useActiveSessions"
 import usePendingSessions from "@/hooks/usePendingSessions"
 import { ActiveSessions } from "@/components/session/ActiveSessions"
@@ -100,6 +93,17 @@ const CreateSessionPage = () => {
         <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-500/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl"></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-yellow-500/5 rounded-full blur-3xl"></div>
+      </div>
+
+      {/* Botón cerrar sesión */}
+      <div className="absolute top-4 right-4 z-20">
+        <Button
+          className="bg-red-600 hover:bg-red-700 text-white font-bold flex items-center gap-2 px-4 py-2 rounded-xl shadow-lg cursor-pointer"
+          onClick={async () => { await auth.signOut(); window.location.href = "/"; }}
+        >
+          <LogOut className="w-4 h-4" />
+          Cerrar sesión
+        </Button>
       </div>
 
       <div className="relative z-10 flex items-center justify-center min-h-screen p-4">

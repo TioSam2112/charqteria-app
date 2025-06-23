@@ -101,14 +101,18 @@ export default function SessionPage() {
         value: Number(data.value),
         createdAt: new Date().toISOString(),
       }
-      await addNovelty(noveltyData)
+      const result = await addNovelty(noveltyData)
       setFormStatus("success")
-      setFormMsg("¡Novedad registrada exitosamente!")
+      if (result.status === "offline") {
+        setFormMsg("Novedad guardada localmente. Se sincronizará al recuperar la conexión.")
+      } else {
+        setFormMsg("¡Novedad registrada exitosamente!")
+      }
     } catch (e) {
       setFormStatus("error")
       setFormMsg("Error al registrar la novedad")
     }
-    setTimeout(() => setFormStatus("idle"), 2000)
+    setTimeout(() => setFormStatus("idle"), 3000)
   }
 
   // Manejar edición
@@ -188,6 +192,7 @@ export default function SessionPage() {
             noveltiesByPopulation={noveltiesByPopulation}
             onEdit={handleEdit}
             onDelete={deleteNovelty}
+            currentUser={registrador}
           />
 
           <SessionSummary initialAmount={session.amount} novelties={session.novelties || []} />

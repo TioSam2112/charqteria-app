@@ -166,7 +166,7 @@ export default function NewVehiclePage() {
                   type="button"
                   variant="outline"
                   onClick={() => router.back()}
-                  className="border-white/20 text-black hover:bg-white/10 hover:text-neutral-400 px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
+                  className="border-white/20 text-black hover:bg-white/10 hover:text-white px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Cancelar
                 </Button>
