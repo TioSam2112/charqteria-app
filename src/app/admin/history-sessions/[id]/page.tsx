@@ -191,7 +191,7 @@ const SessionDetailsPage = () => {
             </div>
             <Button
               variant="outline"
-              className="w-full sm:w-auto border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+              className="w-full sm:w-auto border-yellow-500/50 text-black hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 cursor-pointer"
               onClick={() => router.back()}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />

@@ -17,7 +17,12 @@ export const NoveltyCard = ({ novelty, onEdit, onDelete, currentUser }: NoveltyC
   const isCreator = currentUser === novelty.registrador
 
   return (
-    <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-5 shadow-lg hover:bg-white/15 transition-all duration-300">
+    <div className="relative backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-5 shadow-lg hover:bg-white/15 transition-all duration-300">
+      {novelty.isPending && (
+        <div className="absolute top-2 right-2 bg-yellow-600/50 text-yellow-300 text-xs font-bold px-2 py-1 rounded-full border border-yellow-500/60">
+          Pendiente
+        </div>
+      )}
       <div className="flex flex-col gap-3 text-sm">
         <div className="flex items-center gap-2">
           <User className="w-4 h-4 text-yellow-500" />
@@ -65,14 +70,14 @@ export const NoveltyCard = ({ novelty, onEdit, onDelete, currentUser }: NoveltyC
         <div className="flex gap-2 mt-4 pt-4 border-t border-white/20">
           <button
             onClick={() => onEdit(novelty)}
-            className="flex items-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl text-sm transition-all duration-300 flex-1 justify-center"
+            className="flex items-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl text-sm transition-all duration-300 flex-1 justify-center cursor-pointer"
           >
             <Edit className="w-4 h-4" />
             Editar
           </button>
           <button
             onClick={() => onDelete(novelty.id)}
-            className="flex items-center gap-2 bg-red-600/20 border border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 font-bold px-4 py-2 rounded-xl text-sm transition-all duration-300 flex-1 justify-center"
+            className="flex items-center gap-2 bg-red-600/20 border border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 font-bold px-4 py-2 rounded-xl text-sm transition-all duration-300 flex-1 justify-center cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             Eliminar

@@ -3,18 +3,13 @@
 import { useForm } from "react-hook-form"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/helpers/components/ui/form"
 import { Input } from "@/components/helpers/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/helpers/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/helpers/components/ui/select"
 import type { Novelty, NoveltyOnSession } from "@/types/globals"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { noveltyFormSchema, type NoveltyFormValues } from "@/lib/validations/novelty"
 import { User, Users, MapPin, FileText, MessageSquare, DollarSign } from "lucide-react"
+import { formatNumber } from "@/utils"
 
 interface NoveltyFormProps {
   registrador: string
@@ -28,17 +23,8 @@ interface NoveltyFormProps {
   formMsg: string
 }
 
-export const NoveltyForm = ({
-  registrador,
-  route,
-  noveltyTypes,
-  onSubmit,
-  onUpdate,
-  isEditing,
-  editingNovelty,
-  formStatus,
-  formMsg,
-}: NoveltyFormProps) => {
+export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpdate, isEditing, editingNovelty, formStatus, formMsg }: NoveltyFormProps) => {
+
   const form = useForm<NoveltyFormValues>({
     resolver: zodResolver(noveltyFormSchema),
     defaultValues: {
@@ -46,9 +32,11 @@ export const NoveltyForm = ({
       population: "",
       noveltyType: "",
       detail: "",
-      value: undefined,
+      value: 0,
     },
   })
+
+  const [amountDisplay, setAmountDisplay] = useState("");
 
   useEffect(() => {
     if (editingNovelty) {
@@ -57,6 +45,7 @@ export const NoveltyForm = ({
       form.setValue("noveltyType", editingNovelty.noveltyType)
       form.setValue("detail", editingNovelty.detail)
       form.setValue("value", editingNovelty.value)
+      setAmountDisplay(editingNovelty.value ? formatNumber(editingNovelty.value.toString()) : "");
     }
   }, [editingNovelty, form])
 
@@ -72,6 +61,16 @@ export const NoveltyForm = ({
       await onSubmit(formData)
     }
     form.reset()
+    setAmountDisplay("")
+  }
+
+  // Formateo del input de valor (idéntico a create-session)
+  const onFormatInputValueHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, "")
+    const formatted = formatNumber(raw)
+    setAmountDisplay(formatted)
+    const numericValue = Number(raw)
+    form.setValue("value", isNaN(numericValue) ? 0 : numericValue)
   }
 
   return (
@@ -138,7 +137,7 @@ export const NoveltyForm = ({
                         <SelectItem
                           key={pop}
                           value={pop}
-                          className="text-white hover:bg-yellow-500/20 focus:bg-yellow-500/20 cursor-pointer"
+                          className="text-white hover:bg-yellow-500/20 cursor-pointer"
                         >
                           <div className="flex items-center gap-2">
                             <MapPin className="w-4 h-4 text-yellow-500" />
@@ -173,7 +172,7 @@ export const NoveltyForm = ({
                         <SelectItem
                           key={novelty.id}
                           value={novelty.name}
-                          className="text-white hover:bg-yellow-500/20 focus:bg-yellow-500/20 cursor-pointer"
+                          className="text-white hover:bg-yellow-500/20 cursor-pointer"
                         >
                           <div className="flex items-center gap-2">
                             <FileText className="w-4 h-4 text-yellow-500" />
@@ -212,35 +211,34 @@ export const NoveltyForm = ({
             <FormField
               control={form.control}
               name="value"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-yellow-500" />
-                    Valor
-                  </FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        placeholder="Ingrese el valor"
-                        {...field}
-                        value={field.value || ""}
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/[^0-9]/g, "")
-                          field.onChange(value ? Number(value) : undefined)
-                        }}
-                        className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl pl-12 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
-                      />
-                      <div className="absolute inset-y-0 left-0 flex items-center pl-4">
-                        <span className="text-yellow-500 font-medium">$</span>
+              render={({ field }) => {
+                const { onBlur, onChange, value, ...restField } = field
+                return (
+                  <FormItem>
+                    <FormLabel className="text-neutral-200 font-medium flex items-center gap-2">
+                      <DollarSign className="w-4 h-4 text-yellow-500" />
+                      Valor
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input
+                          type="text"
+                          placeholder="Ingrese el valor"
+                          value={amountDisplay}
+                          {...restField}
+                          onChange={onFormatInputValueHandler}
+                          onBlur={onBlur}
+                          className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl pl-12 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                        />
+                        <div className="absolute inset-y-0 left-0 flex items-center pl-4">
+                          <span className="text-yellow-500 font-medium">$</span>
+                        </div>
                       </div>
-                    </div>
-                  </FormControl>
-                  <FormMessage className="text-red-400" />
-                </FormItem>
-              )}
+                    </FormControl>
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )
+              }}
             />
 
             <button

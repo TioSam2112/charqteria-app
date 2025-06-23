@@ -181,14 +181,14 @@ export const InviteUsersDialog = ({ isOpen, onClose, sessionId, onInvite }: Invi
             <Button
               onClick={onClose}
               variant="outline"
-              className="border-neutral-600 text-neutral-300 hover:bg-neutral-800"
+              className="border-neutral-600 text-black hover:bg-neutral-800 hover:text-white cursor-pointer"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleInviteUsers}
               disabled={selectedUsers.length === 0 || isInviting}
-              className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-2 rounded-xl flex items-center gap-2 disabled:opacity-50"
+              className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-2 rounded-xl flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {isInviting ? (
                 <>

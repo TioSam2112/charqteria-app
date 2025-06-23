@@ -102,7 +102,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
               <div className="flex gap-2 w-full lg:w-auto">
                 <Button
                   onClick={handleInviteUsers}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none"
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none cursor-pointer"
                 >
                   <Users className="w-4 h-4" />
                   Invitar Usuarios
@@ -110,7 +110,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
                 <Button
                   onClick={handleCompleteSession}
                   disabled={isCompleting}
-                  className="bg-green-500 hover:bg-green-600 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none disabled:opacity-50"
+                  className="bg-green-500 hover:bg-green-600 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none disabled:opacity-50 cursor-pointer"
                 >
                   {isCompleting ? (
                     <>
