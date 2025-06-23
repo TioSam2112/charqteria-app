@@ -1,0 +1,289 @@
+/* Estilos personalizados para responsividad */
+
+/* Tabla responsiva con scroll horizontal */
+.responsive-table-container {
+  @apply w-full overflow-x-auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.responsive-table-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.responsive-table-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.responsive-table-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.responsive-table-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 0.5);
+}
+
+/* Columna de descripción inteligente */
+.description-cell {
+  /* En pantallas grandes: ancho fijo */
+  @apply max-w-xs;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  /* Evitar cortes feos de palabras */
+  word-break: normal;
+  hyphens: none;
+  line-height: 1.4;
+}
+
+/* En pantallas medianas: un poco más de espacio */
+@media (max-width: 1024px) and (min-width: 768px) {
+  .description-cell {
+    @apply max-w-sm;
+  }
+}
+
+/* En pantallas pequeñas: más flexible pero con límite */
+@media (max-width: 767px) {
+  .description-cell {
+    @apply max-w-[200px];
+    min-width: 150px;
+    /* Mejor manejo de texto en móviles */
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+/* En pantallas muy pequeñas: expandir más */
+@media (max-width: 640px) {
+  .description-cell {
+    @apply max-w-[250px];
+    min-width: 180px;
+  }
+}
+
+/* Descripción expandible para móviles */
+.description-expandable {
+  @apply relative;
+}
+
+.description-preview {
+  @apply block;
+}
+
+.description-full {
+  @apply hidden;
+}
+
+.description-toggle {
+  @apply text-yellow-400 hover:text-yellow-300 text-xs cursor-pointer mt-1 inline-block;
+}
+
+/* Columnas con ancho mínimo para mantener legibilidad */
+.min-width-cell {
+  min-width: 120px;
+}
+
+.min-width-cell-sm {
+  min-width: 100px;
+}
+
+.min-width-cell-lg {
+  min-width: 150px;
+}
+
+/* Columnas que se ocultan en móviles para dar más espacio */
+@media (max-width: 768px) {
+  .mobile-hide-secondary {
+    @apply hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .mobile-hide-primary {
+    @apply hidden;
+  }
+}
+
+/* Cards responsivas */
+.responsive-card-grid {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .responsive-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Botones responsivos */
+.responsive-button-group {
+  @apply flex flex-col sm:flex-row gap-2;
+}
+
+.responsive-button-group > * {
+  @apply w-full sm:w-auto;
+}
+
+/* Filtros responsivos */
+.responsive-filter-container {
+  @apply flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4;
+}
+
+.responsive-filter-container .filter-select {
+  @apply w-full sm:w-64;
+}
+
+/* Headers responsivos */
+.responsive-header {
+  @apply flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4;
+}
+
+/* Padding responsivo para contenedores principales */
+.responsive-container {
+  @apply p-4 sm:p-6 lg:p-8;
+}
+
+/* Texto responsivo */
+.responsive-title {
+  @apply text-2xl sm:text-3xl lg:text-4xl;
+}
+
+.responsive-subtitle {
+  @apply text-lg sm:text-xl lg:text-2xl;
+}
+
+/* Estados de carga y error responsivos */
+.responsive-state-container {
+  @apply p-4 sm:p-6 lg:p-8 max-w-sm sm:max-w-md mx-auto;
+}
+
+/* Mejoras para tablas en móviles */
+@media (max-width: 768px) {
+  .mobile-table-cell {
+    @apply text-xs;
+  }
+
+  .mobile-hide {
+    @apply hidden;
+  }
+
+  .mobile-compact {
+    @apply px-2 py-1;
+  }
+}
+
+/* Espaciado responsivo */
+.responsive-spacing {
+  @apply space-y-4 sm:space-y-6 lg:space-y-8;
+}
+
+/* Grid responsivo para información de sesión */
+.session-info-grid {
+  @apply grid gap-3 sm:gap-4;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .session-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .session-info-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Sidebar responsivo */
+.responsive-sidebar {
+  @apply transition-all duration-300;
+}
+
+@media (max-width: 768px) {
+  .responsive-sidebar {
+    @apply w-full;
+  }
+
+  .sidebar-menu-text {
+    @apply text-sm;
+  }
+
+  .sidebar-logo {
+    @apply w-8 h-8;
+  }
+
+  .sidebar-header {
+    @apply p-4;
+  }
+}
+
+/* Dashboard cards responsivas */
+.dashboard-card {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 sm:p-6 hover:bg-white/10 transition-all duration-300;
+}
+
+.dashboard-stats-grid {
+  @apply grid gap-4 sm:gap-6;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .dashboard-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Layout responsivo */
+/* .admin-layout-trigger {
+  @apply lg:hidden;
+} */
+
+.admin-layout-header {
+  @apply sticky top-0 z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 p-3 sm:p-4;
+}
+
+.admin-layout-main {
+  @apply p-4 sm:p-6 lg:p-8;
+}
+
+/* Botones de acción rápida */
+.quick-action-grid {
+  @apply grid gap-3 sm:gap-4;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .quick-action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Títulos responsivos del dashboard */
+.dashboard-title {
+  @apply text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-500 bg-clip-text text-transparent mb-4;
+}
+
+.dashboard-subtitle {
+  @apply text-neutral-300 text-base sm:text-lg lg:text-xl;
+}
+
+/* Espaciado responsivo para el dashboard */
+.dashboard-container {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.dashboard-section-spacing {
+  @apply mb-8 sm:mb-10 lg:mb-12;
+}
+
+/* Tooltip para descripciones largas */
+.description-tooltip {
+  @apply absolute z-50 bg-black/90 text-white text-xs p-2 rounded-lg border border-white/20 max-w-xs;
+  backdrop-filter: blur(10px);
+}

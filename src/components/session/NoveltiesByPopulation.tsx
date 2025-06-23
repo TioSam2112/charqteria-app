@@ -7,6 +7,7 @@ interface NoveltiesByPopulationProps {
   noveltiesByPopulation: Record<string, NoveltyOnSession[]>
   onEdit: (novelty: NoveltyOnSession) => void
   onDelete: (id: string) => void
+  currentUser: string
 }
 
 export const NoveltiesByPopulation = ({
@@ -14,6 +15,7 @@ export const NoveltiesByPopulation = ({
   noveltiesByPopulation,
   onEdit,
   onDelete,
+  currentUser,
 }: NoveltiesByPopulationProps) => {
   return (
     <div className="mt-12">
@@ -37,7 +39,7 @@ export const NoveltiesByPopulation = ({
                 </div>
               )}
               {(noveltiesByPopulation[pop] || []).map((nov: NoveltyOnSession) => (
-                <NoveltyCard key={nov.id} novelty={nov} onEdit={onEdit} onDelete={onDelete} />
+                <NoveltyCard key={nov.id} novelty={nov} onEdit={onEdit} onDelete={onDelete} currentUser={currentUser} />
               ))}
             </div>
           </div>

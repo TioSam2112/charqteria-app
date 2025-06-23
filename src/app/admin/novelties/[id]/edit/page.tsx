@@ -96,11 +96,11 @@ const EditNoveltyPage = ({ params }: { params: { id: string } }) => {
                           <SelectValue placeholder="Selecciona un tipo de novedad" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="bg-black/90 border-white/10">
-                        <SelectItem value={noveltyTypeEnum.ADDITION}>
+                      <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                        <SelectItem value={noveltyTypeEnum.ADDITION} className="text-white hover:bg-yellow-500/20">
                           {noveltyTypeEnum.ADDITION}
                         </SelectItem>
-                        <SelectItem value={noveltyTypeEnum.DISCOUNT}>
+                        <SelectItem value={noveltyTypeEnum.DISCOUNT} className="text-white hover:bg-yellow-500/20">
                           {noveltyTypeEnum.DISCOUNT}
                         </SelectItem>
                       </SelectContent>
@@ -134,7 +134,7 @@ const EditNoveltyPage = ({ params }: { params: { id: string } }) => {
                   type="button"
                   variant="outline"
                   onClick={() => router.push("/admin/novelties")}
-                  className="border-white/20 text-black hover:bg-white/10 hover:text-neutral-400 px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
+                  className="border-white/20 text-black hover:bg-white/10 hover:text-white px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Cancelar
                 </Button>

@@ -16,52 +16,55 @@ interface ChangeCheckProps {
 export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCheckProps) => {
   const [isUpdating, setIsUpdating] = useState(false)
 
-  // Solo mostrar para novedades específicas y usuarios con rol control_cambios o admin
-  const shouldShowCheck = (
-    (novelty.noveltyType === "Reintegro de mercancía" || 
-     novelty.noveltyType === "Devolución y reintegro de mercancía") &&
-    (userRole === "control_cambios" || userRole === "admin")
-  )
+  // Solo mostrar para novedades específicas
+  const isTargetNovelty =
+    novelty.noveltyType === "Reintegro de mercancía" || novelty.noveltyType === "Devolución y reintegro de mercancía"
 
-  if (!shouldShowCheck) {
+  if (!isTargetNovelty) {
     return null
   }
 
-  const handleChangeCheck = async (hasChange: boolean) => {
+  // Solo puede firmar/quitar check el usuario control_cambios que lo firmó
+  const currentUserEmail = auth.currentUser?.email
+  const isControlCambios = userRole === "control_cambios"
+  const isSigned = novelty.hasChange !== undefined && novelty.changeReviewedBy
+  const isSignedByCurrentUser = isSigned && novelty.changeReviewedBy === currentUserEmail
+
+  // Solo puede interactuar si es control_cambios y (no está firmado o lo firmó él mismo)
+  const canInteract = isControlCambios && (!isSigned || isSignedByCurrentUser)
+
+  const handleChangeCheck = async (hasChange: boolean | null) => {
     if (isUpdating) return
 
     try {
       setIsUpdating(true)
-      
-      // Obtener la sesión actual
       const sessionRef = doc(db, "sessions", sessionId)
       const sessionDoc = await getDoc(sessionRef)
-      
       if (!sessionDoc.exists()) {
         throw new Error("Sesión no encontrada")
       }
-
       const sessionData = sessionDoc.data()
       const novelties = sessionData.novelties || []
-
-      // Encontrar y actualizar la novedad específica
       const updatedNovelties = novelties.map((nov: any) => {
         if (nov.id === novelty.id) {
+          if (hasChange === null) {
+            // Quitar firma
+            const { hasChange, changeReviewedBy, changeReviewedAt, ...rest } = nov
+            return { ...rest }
+          }
+          // Firmar
           return {
             ...nov,
             hasChange: hasChange,
-            changeReviewedBy: auth.currentUser?.email,
+            changeReviewedBy: currentUserEmail,
             changeReviewedAt: new Date().toISOString(),
           }
         }
         return nov
       })
-
-      // Actualizar la sesión con las novedades actualizadas
       await updateDoc(sessionRef, {
-        novelties: updatedNovelties
+        novelties: updatedNovelties,
       })
-
       onUpdate()
     } catch (error) {
       console.error("Error al actualizar el check de cambio:", error)
@@ -71,40 +74,66 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-neutral-400 mr-2">Cambio:</span>
-      
-      <button
-        onClick={() => handleChangeCheck(true)}
-        disabled={isUpdating}
-        className={`p-1 rounded transition-all duration-200 ${
-          novelty.hasChange === true
-            ? "bg-green-500/20 text-green-400 border border-green-500/50"
-            : "bg-white/5 text-neutral-400 hover:bg-green-500/10 hover:text-green-400 border border-white/10"
-        }`}
-        title="Tiene cambio"
-      >
-        <CheckCircle className="w-4 h-4" />
-      </button>
-
-      <button
-        onClick={() => handleChangeCheck(false)}
-        disabled={isUpdating}
-        className={`p-1 rounded transition-all duration-200 ${
-          novelty.hasChange === false
-            ? "bg-red-500/20 text-red-400 border border-red-500/50"
-            : "bg-white/5 text-neutral-400 hover:bg-red-500/10 hover:text-red-400 border border-white/10"
-        }`}
-        title="No tiene cambio"
-      >
-        <XCircle className="w-4 h-4" />
-      </button>
-
-      {novelty.hasChange !== undefined && (
-        <span className="text-xs text-neutral-500 ml-2">
-          {novelty.hasChange ? "✓ Sí" : "✗ No"}
+    <div className="flex flex-col gap-1 min-w-[140px] sm:min-w-[160px]">
+      <div className="flex items-center gap-1 sm:gap-2">
+        <span className="text-[10px] sm:text-xs text-neutral-400 mr-1 sm:mr-2">Cambio:</span>
+        {canInteract ? (
+          <>
+            <button
+              onClick={() => handleChangeCheck(true)}
+              disabled={isUpdating || (novelty.hasChange === true && !!isSigned)}
+              className={`p-1 rounded transition-all duration-200 ${
+                novelty.hasChange === true
+                  ? "bg-green-500/20 text-green-400 border border-green-500/50"
+                  : "bg-white/5 text-neutral-400 hover:bg-green-500/10 hover:text-green-400 border border-white/10"
+              }`}
+              title="Tiene cambio"
+            >
+              <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+            </button>
+            <button
+              onClick={() => handleChangeCheck(false)}
+              disabled={isUpdating || (novelty.hasChange === false && !!isSigned)}
+              className={`p-1 rounded transition-all duration-200 ${
+                novelty.hasChange === false
+                  ? "bg-red-500/20 text-red-400 border border-red-500/50"
+                  : "bg-white/5 text-neutral-400 hover:bg-red-500/10 hover:text-red-400 border border-white/10"
+              }`}
+              title="No tiene cambio"
+            >
+              <XCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+            </button>
+            {isSigned && (
+              <button
+                onClick={() => handleChangeCheck(null)}
+                disabled={isUpdating}
+                className="ml-1 sm:ml-2 px-1 sm:px-2 py-1 text-[10px] sm:text-xs rounded bg-neutral-700 text-neutral-300 border border-white/10 hover:bg-red-500/20 hover:text-red-400 transition-all duration-200"
+                title="Quitar firma"
+              >
+                <span className="hidden sm:inline">Quitar firma</span>
+                <span className="sm:hidden">Quitar</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            {novelty.hasChange !== undefined && (
+              <span
+                className={`text-[10px] sm:text-xs font-semibold ml-1 sm:ml-2 ${novelty.hasChange ? "text-green-400" : "text-red-400"}`}
+              >
+                {novelty.hasChange ? "✓ Sí" : "✗ No"}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      {/* Mostrar info de firma si existe */}
+      {isSigned && (
+        <span className="text-[9px] sm:text-[11px] text-neutral-400 ml-4 sm:ml-6 mt-1">
+          Firmado por: <span className="text-yellow-400">{novelty.changeReviewedBy}</span> el{" "}
+          {novelty.changeReviewedAt ? new Date(novelty.changeReviewedAt).toLocaleString("es-CO") : ""}
         </span>
       )}
     </div>
   )
-} 
+}

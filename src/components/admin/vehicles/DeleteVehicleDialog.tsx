@@ -30,13 +30,13 @@ export const DeleteVehicleDialog = ({ isOpen, onClose, onConfirm }: DeleteVehicl
           <Button
             variant="outline"
             onClick={() => onConfirm(false)}
-            className="border-white/20 text-white hover:bg-white/10 transition-all duration-300"
+            className="border-white/20 text-black hover:bg-white/10 hover:text-white transition-all duration-300 cursor-pointer"
           >
             Cancelar
           </Button>
           <Button
             onClick={() => onConfirm(true)}
-            className="bg-red-600 hover:bg-red-700 text-white transition-all duration-300"
+            className="bg-red-600 hover:bg-red-700 text-white transition-all duration-300 cursor-pointer"
           >
             Eliminar
           </Button>

@@ -188,6 +188,7 @@ export default function SessionPage() {
             noveltiesByPopulation={noveltiesByPopulation}
             onEdit={handleEdit}
             onDelete={deleteNovelty}
+            currentUser={registrador}
           />
 
           <SessionSummary initialAmount={session.amount} novelties={session.novelties || []} />

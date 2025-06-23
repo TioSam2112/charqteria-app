@@ -153,7 +153,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
                           <SelectValue placeholder="Seleccionar rol" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                      <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl cursor-pointer">
                         <SelectItem value="admin" className="text-white hover:bg-yellow-500/20">Administrador</SelectItem>
                         <SelectItem value="ruta" className="text-white hover:bg-yellow-500/20">Ruta</SelectItem>
                         <SelectItem value="control_cambios" className="text-white hover:bg-yellow-500/20">Control de Cambios</SelectItem>
@@ -168,7 +168,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-3 rounded-xl transition-all duration-300"
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Guardar cambios
                 </Button>
@@ -176,7 +176,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
                   type="button"
                   variant="outline"
                   onClick={() => router.push("/admin/users")}
-                  className="border-white/20 text-white hover:bg-white/10 px-8 py-3 rounded-xl transition-all duration-300"
+                  className="border-white/20 text-black hover:bg-white/10 hover:text-white px-8 py-3 rounded-xl transition-all duration-300 cursor-pointer"
                 >
                   Cancelar
                 </Button>

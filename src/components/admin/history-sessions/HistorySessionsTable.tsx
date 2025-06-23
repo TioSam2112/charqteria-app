@@ -36,99 +36,115 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
 
     return (
       <span
-        className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1 w-fit ${config.color}`}
+        className={`px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium border flex items-center gap-1 w-fit ${config.color}`}
       >
-        <IconComponent className="w-3 h-3" />
-        {status === "active" ? "Activa" : status === "completed" ? "Completada" : "Cancelada"}
+        <IconComponent className="w-2 h-2 sm:w-3 sm:h-3" />
+        <span className="hidden sm:inline">
+          {status === "active" ? "Activa" : status === "completed" ? "Completada" : "Cancelada"}
+        </span>
+        <span className="sm:hidden">{status === "active" ? "Act" : status === "completed" ? "Com" : "Can"}</span>
       </span>
     )
   }
 
   return (
-    <div className="overflow-hidden">
+    <div className="responsive-table-container">
       <Table>
         <TableHeader>
           <TableRow className="border-white/10 hover:bg-white/5">
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
-                Fecha
+                <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Fecha</span>
+                <span className="sm:hidden">Fecha</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell">
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                Creador
+                <User className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Creador</span>
+                <span className="sm:hidden">Creador</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" />
-                Estado
+                <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Estado</span>
+                <span className="sm:hidden">Est</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide">
               <div className="flex items-center gap-2">
-                <Car className="w-4 h-4" />
+                <Car className="w-3 h-3 sm:w-4 sm:h-4" />
                 Vehículo
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                Participantes
+                <Users className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Participantes</span>
+                <span className="sm:hidden">Part</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4" />
-                Novedades
+                <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Novedades</span>
+                <span className="sm:hidden">Nov</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold">Acciones</TableHead>
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-lg">Acciones</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {sessions.map((session) => (
             <TableRow key={session.id} className="border-white/10 hover:bg-white/5 transition-colors duration-200">
-              <TableCell className="text-neutral-300">
+              <TableCell className="text-neutral-300 mobile-table-cell">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-yellow-500" />
-                  {session.createdAt ? format(new Date(session.createdAt), "PPP", { locale: es }) : "-"}
+                  <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+                  <span className="text-xs sm:text-sm">
+                    {session.createdAt ? format(new Date(session.createdAt), "dd/MM/yy", { locale: es }) : "-"}
+                  </span>
                 </div>
               </TableCell>
-              <TableCell className="text-white font-medium">{session.creatorName}</TableCell>
+              <TableCell className="text-white font-medium mobile-table-cell">
+                <span className="text-xs sm:text-sm">{session.creatorName}</span>
+              </TableCell>
               <TableCell>{getStatusBadge(session.status)}</TableCell>
-              <TableCell className="text-neutral-300">{session.vehicleName}</TableCell>
+              <TableCell className="text-neutral-300 mobile-hide mobile-table-cell">
+                <span className="text-xs sm:text-sm">{session.vehicleName}</span>
+              </TableCell>
               <TableCell className="text-center">
-                <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium">
+                <span className="px-1 sm:px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-medium">
                   {session.participants}
                 </span>
               </TableCell>
               <TableCell className="text-center">
-                <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium">
+                <span className="px-1 sm:px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs font-medium">
                   {session.novelties}
                 </span>
               </TableCell>
               <TableCell>
-                <div className="flex gap-2 justify-center">
+                <div className="responsive-button-group">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10 hover:border-yellow-400 transition-all duration-300"
+                    className="border-yellow-500/50 text-black hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 text-xs sm:text-sm cursor-pointer"
                     onClick={() => onViewDetails(session.id)}
                   >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Ver detalles
+                    <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Ver detalles</span>
+                    <span className="sm:hidden">Ver</span>
                   </Button>
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300"
+                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300 text-xs sm:text-sm cursor-pointer"
                     onClick={() => onDelete(session.id)}
                   >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Eliminar
+                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Eliminar</span>
+                    <span className="sm:hidden">Del</span>
                   </Button>
                 </div>
               </TableCell>
