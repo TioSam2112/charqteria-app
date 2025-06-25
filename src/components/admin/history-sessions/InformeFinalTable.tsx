@@ -246,7 +246,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Tabla de novedades */}
-      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-6 sm:mb-8">
+      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-6 sm:mb-8 print-hide-novelties">
         <div className="p-3 sm:p-4 border-b border-white/10">
           <div className="flex flex-col gap-4">
             <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
@@ -385,7 +385,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Sección de revisión */}
-      <div className="bg-white/5 rounded-xl p-4 sm:p-6 border border-white/10">
+      <div className="bg-white/5 rounded-xl p-4 sm:p-6 border border-white/10 print-hide-review">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
             {canInteract ? (
@@ -439,6 +439,14 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Card de recibido para impresión */}
+      <div className="print-signature-card">
+        <div style={{ fontWeight: 'bold', marginBottom: 12 }}>Recibido conforme</div>
+        <div style={{ height: 60, borderBottom: '1px solid #000', marginBottom: 8 }}></div>
+        <div style={{ fontSize: 14, color: '#333' }}>Firma y nombre del jefe inmediato</div>
+        <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Fecha: ____________________</div>
       </div>
     </div>
   )
