@@ -18,7 +18,7 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
 
   // Solo mostrar para novedades específicas
   const isTargetNovelty =
-    novelty.noveltyType === "Reintegro de mercancía" || novelty.noveltyType === "Devolución y reintegro de mercancía"
+    novelty.noveltyType === "Cambio" || novelty.noveltyType === "Devolución y reintegro de mercancía" || "Sobrante de ruta"
 
   if (!isTargetNovelty) {
     return null
@@ -47,14 +47,20 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
       const novelties = sessionData.novelties || []
       const updatedNovelties = novelties.map((nov: any) => {
         if (nov.id === novelty.id) {
+          // Copia profunda para no perder campos
+          const original = { ...nov, client: nov.client || "" };
           if (hasChange === null) {
-            // Quitar firma
-            const { hasChange, changeReviewedBy, changeReviewedAt, ...rest } = nov
-            return { ...rest }
+            // Quitar firma: pon los campos de cambio en null para que Firebase lo acepte
+            return {
+              ...original,
+              hasChange: null,
+              changeReviewedBy: null,
+              changeReviewedAt: null,
+            }
           }
           // Firmar
           return {
-            ...nov,
+            ...original,
             hasChange: hasChange,
             changeReviewedBy: currentUserEmail,
             changeReviewedAt: new Date().toISOString(),

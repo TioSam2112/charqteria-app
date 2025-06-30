@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { collection, query, orderBy, getDocs } from "firebase/firestore"
+import { collection, query, orderBy, getDocs, onSnapshot } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
 
 interface Session {
@@ -18,12 +18,10 @@ const useFetchingSessions = () => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const fetchSessions = async () => {
+    const sessionsRef = collection(db, "sessions")
+    const q = query(sessionsRef, orderBy("createdAt", "desc"))
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
       try {
-        const sessionsRef = collection(db, "sessions")
-        const q = query(sessionsRef, orderBy("createdAt", "desc"))
-        const querySnapshot = await getDocs(q)
-
         const sessionsData = querySnapshot.docs.map((doc) => {
           const data = doc.data()
           const participants = Array.isArray(data.participants) ? data.participants : []
@@ -40,15 +38,16 @@ const useFetchingSessions = () => {
             novelties: novelties.length,
           }
         })
-
         setSessions(sessionsData)
       } catch (err) {
         console.error("Error fetching sessions:", err)
         setError("Error al cargar las sesiones")
       }
-    }
-
-    fetchSessions()
+    }, (err) => {
+      console.error("Error en onSnapshot:", err)
+      setError("Error al cargar las sesiones")
+    })
+    return () => unsubscribe()
   }, [])
 
   return { sessions, setSessions, error }

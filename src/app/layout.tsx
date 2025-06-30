@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import AuthGuard from "@/components/AuthGuard"; // Este será el componente cliente
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -23,10 +24,10 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-title" content="CharQteria Pamplona" />
       </head>
-      <body
-        className={`${poppins.variable} antialiased`}
-      >
-        {children}
+      <body className={`${poppins.variable} antialiased`}>
+        <AuthGuard>
+          {children}
+        </AuthGuard>
       </body>
     </html>
   );

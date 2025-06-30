@@ -6,7 +6,7 @@ import { es } from "date-fns/locale"
 import { SessionSummary } from "@/components/session/SessionSummary"
 import type { NoveltyOnSession } from "@/types/globals"
 import { useState, useEffect } from "react"
-import { doc, updateDoc } from "firebase/firestore"
+import { doc, updateDoc, getDoc } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
 import { auth } from "@/config/firebase.config"
 import { Button } from "@/components/helpers/components/ui/button"
@@ -68,32 +68,54 @@ interface InformeFinalTableProps {
   session: SessionDetails
 }
 
+// Utilidad para convertir a Date
+function toDateSafe(value: any): Date {
+  if (value instanceof Date) return value;
+  if (typeof value === 'string') return new Date(value);
+  if (value && typeof value.toDate === 'function') return value.toDate(); // Firestore Timestamp
+  return new Date(); // fallback
+}
+
 export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
   const [isReviewed, setIsReviewed] = useState(false)
   const [reviewedBy, setReviewedBy] = useState<string | null>(null)
   const [reviewedAt, setReviewedAt] = useState<string | null>(null)
   const { userRole } = useUserRole()
   const { novelties } = useFetchingNovelties()
-  const [selectedNovelty, setSelectedNovelty] = useState("all")
+  const [selectedNovelty, setSelectedNovelty] = useState<string[]>([])
   const [filteredNovelties, setFilteredNovelties] = useState(session.novelties)
 
   // Filtrar novedades cuando cambie el filtro o las novedades de la sesión
   useEffect(() => {
-    if (selectedNovelty === "all") {
+    if (selectedNovelty.length === 0) {
       setFilteredNovelties(session.novelties)
       return
     }
-
-    const filtered = session.novelties.filter((novelty) => novelty.type === selectedNovelty)
+    const filtered = session.novelties.filter((novelty) => selectedNovelty.includes(novelty.type))
     setFilteredNovelties(filtered)
   }, [selectedNovelty, session.novelties])
 
   // Agrupar novedades por población si existe el campo
-  const groupedNovelties: Record<string, Novelty[]> = {}
+  const groupedNovelties: Record<string, NoveltyOnSession[]> = {}
   filteredNovelties.forEach((nov) => {
-    const pop = nov.population || "Sin población"
+    // Mapeo explícito para asegurar estructura
+    const mapped: NoveltyOnSession = {
+      id: nov.id,
+      registrador: nov.createdBy?.name || "",
+      client: nov.client || "",
+      population: nov.population || "",
+      noveltyType: nov.type || "",
+      detail: nov.detail || nov.description || "",
+      value: nov.value || 0,
+      createdAt: toDateSafe(nov.createdAt).toISOString(),
+      updatedAt: nov.updatedAt ? toDateSafe(nov.updatedAt).toISOString() : undefined,
+      hasChange: nov.hasChange,
+      changeReviewedBy: nov.changeReviewedBy,
+      changeReviewedAt: nov.changeReviewedAt,
+    }
+    const pop = mapped.population || "Sin población"
     if (!groupedNovelties[pop]) groupedNovelties[pop] = []
-    groupedNovelties[pop].push(nov)
+    groupedNovelties[pop].push(mapped)
   })
 
   // Convertir las novedades al formato NoveltyOnSession
@@ -105,7 +127,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     noveltyType: nov.type,
     detail: nov.description,
     value: nov.value || 0,
-    createdAt: nov.createdAt.toISOString(),
+    createdAt: toDateSafe(nov.createdAt).toISOString(),
   }))
 
   // Al cargar la sesión, establecer los datos de revisión si existen
@@ -149,17 +171,46 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     window.print()
   }
 
-  const handleUpdate = () => {
-    // Recargar los datos de la sesión
-    window.location.reload()
+  const handleUpdate = async () => {
+    // Obtener las novedades actualizadas de Firebase y actualizar el estado local
+    try {
+      const sessionRef = doc(db, "sessions", session.id)
+      const sessionSnap = await getDoc(sessionRef)
+      if (sessionSnap.exists()) {
+        const data = sessionSnap.data()
+        // Mapear y combinar campos de Novelty y NoveltyOnSession
+        const mappedNovelties = (data.novelties || []).map((nov: any) => ({
+          // Campos de Novelty
+          id: nov.id,
+          type: nov.type || nov.noveltyType || "",
+          description: nov.description || nov.detail || "",
+          createdAt: toDateSafe(nov.createdAt),
+          updatedAt: nov.updatedAt ? toDateSafe(nov.updatedAt) : undefined,
+          createdBy: nov.createdBy || { name: "", email: "" },
+          client: nov.client || "",
+          population: nov.population || "",
+          value: nov.value || 0,
+          detail: nov.detail || nov.description || "",
+          hasChange: nov.hasChange,
+          changeReviewedBy: nov.changeReviewedBy,
+          changeReviewedAt: nov.changeReviewedAt,
+          // Campos de NoveltyOnSession
+          registrador: nov.registrador || nov.createdBy?.name || "",
+          noveltyType: nov.noveltyType || nov.type || "",
+        }))
+        setFilteredNovelties(mappedNovelties)
+      }
+    } catch (error) {
+      console.error("Error al actualizar novedades:", error)
+    }
   }
 
-  const handleNoveltyChange = (novelty: string) => {
-    setSelectedNovelty(novelty)
+  const handleNoveltyChange = (noveltyArr: string[]) => {
+    setSelectedNovelty(noveltyArr)
   }
 
   const handleClearFilter = () => {
-    setSelectedNovelty("all")
+    setSelectedNovelty([])
   }
 
   // Lógica de permisos para el check de revisión
@@ -299,9 +350,9 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                 <TableRow>
                   <TableCell colSpan={9} className="text-center py-6 sm:py-8">
                     <div className="text-neutral-400 text-sm sm:text-base">
-                      {selectedNovelty === "all"
+                      {selectedNovelty.length === 0
                         ? "No hay novedades registradas en esta sesión"
-                        : `No hay novedades de tipo "${selectedNovelty}" en esta sesión`}
+                        : `No hay novedades de tipo "${selectedNovelty.join(", ")}" en esta sesión`}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -313,7 +364,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       className="border-white/10 hover:bg-yellow-500/5 transition-colors duration-200"
                     >
                       <TableCell className="text-neutral-300 mobile-table-cell">
-                        <span className="text-xs sm:text-sm">{nov.createdBy?.name || "-"}</span>
+                        <span className="text-xs sm:text-sm">{nov.registrador || "-"}</span>
                       </TableCell>
                       <TableCell className="text-white font-medium mobile-table-cell">
                         <span className="text-xs sm:text-sm">{nov.client || "-"}</span>
@@ -325,7 +376,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       </TableCell>
                       <TableCell>
                         <span className="px-1 sm:px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-[10px] sm:text-xs font-medium">
-                          {nov.type}
+                          {nov.noveltyType}
                         </span>
                       </TableCell>
                       <TableCell className="text-green-400 font-semibold mobile-table-cell mobile-hide-secondary">
@@ -337,12 +388,12 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       </TableCell>
                       <TableCell>
                         <DescriptionCell
-                          text={nov.detail || nov.description || ""}
+                          text={nov.detail}
                           maxLength={window.innerWidth < 768 ? 80 : 120}
                         />
                       </TableCell>
                       <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
-                        <span className="text-xs">{format(nov.createdAt, "dd/MM/yy HH:mm", { locale: es })}</span>
+                        <span className="text-xs">{format(new Date(nov.createdAt), "dd/MM/yy HH:mm", { locale: es })}</span>
                       </TableCell>
                       <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
                         <span className="text-xs">
@@ -351,20 +402,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       </TableCell>
                       <TableCell>
                         <ChangeCheck
-                          novelty={{
-                            id: nov.id,
-                            registrador: nov.createdBy?.name || "",
-                            client: nov.client || "",
-                            population: nov.population || "",
-                            noveltyType: nov.type,
-                            detail: nov.detail || nov.description || "",
-                            value: nov.value || 0,
-                            createdAt: nov.createdAt.toISOString(),
-                            updatedAt: nov.updatedAt?.toISOString(),
-                            hasChange: nov.hasChange,
-                            changeReviewedBy: nov.changeReviewedBy,
-                            changeReviewedAt: nov.changeReviewedAt,
-                          }}
+                          novelty={nov}
                           sessionId={session.id}
                           userRole={userRole}
                           onUpdate={handleUpdate}
@@ -445,8 +483,8 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       <div className="print-signature-card">
         <div style={{ fontWeight: 'bold', marginBottom: 12 }}>Recibido conforme</div>
         <div style={{ height: 60, borderBottom: '1px solid #000', marginBottom: 8 }}></div>
-        <div style={{ fontSize: 14, color: '#333' }}>Firma y nombre del jefe inmediato</div>
-        <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Fecha: ____________________</div>
+        <div style={{ fontSize: 14, color: '#333' }}>Firma y nombre del responsable</div>
+        <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Fecha: ________________________</div>
       </div>
     </div>
   )
