@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { doc, onSnapshot, updateDoc, deleteDoc, arrayUnion } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
@@ -20,6 +20,7 @@ export const useSession = (sessionId: string) => {
   const [error, setError] = useState<Error | null>(null)
   const [isOnline, setIsOnline] = useState(true)
   const [isOfflineCache, setIsOfflineCache] = useState(false)
+  const [isCompletingSession, setIsCompletingSession] = useState(false)
 
   const updateSessionStateAndCache = useCallback(
     (sessionData: Session) => {
@@ -65,9 +66,9 @@ export const useSession = (sessionId: string) => {
 
   useEffect(() => {
     if (!sessionId) return
-    let unsubscribe = () => {}
+    let unsubscribe: () => void = () => {}
     let triedFirestore = false
-    let loadedFromCache = false
+    let loadedFromCache: boolean = false
     let isLoggingOut = false
 
     const initializeSession = async () => {
@@ -86,8 +87,8 @@ export const useSession = (sessionId: string) => {
 
       const sessionRef = doc(db, "sessions", sessionId)
       unsubscribe = onSnapshot(
-        sessionRef,
-        async (docSnap) => {
+        sessionRef as any,
+        async (docSnap: any) => {
           if (isLoggingOut) return // Evitar bucle
           triedFirestore = true
           if (docSnap.exists()) {
@@ -110,11 +111,12 @@ export const useSession = (sessionId: string) => {
             ) {
               const isCreator = sessionData.creatorId === auth.currentUser?.uid
               const isParticipant = sessionData.participants?.some(p => p.id === auth.currentUser?.uid)
-              if (isCreator || isParticipant) {
+              if ((isCreator || isParticipant) && !isLoggingOut) {
                 isLoggingOut = true
-                unsubscribe()
+                setIsCompletingSession(false)
                 await auth.signOut()
                 router.push('/')
+                unsubscribe()
                 return
               }
             }
@@ -129,7 +131,7 @@ export const useSession = (sessionId: string) => {
           }
           setIsLoading(false)
         },
-        (err) => {
+        (err: Error) => {
           // Si hay error de red y hay caché, mostrar la caché
           if (!isOnline) {
             getCachedSession(sessionId).then((cached) => {
@@ -211,14 +213,13 @@ export const useSession = (sessionId: string) => {
       return
     }
     if (!sessionId) return
+    setIsCompletingSession(true)
     const sessionRef = doc(db, "sessions", sessionId)
     await updateDoc(sessionRef, {
       status: "completed",
       endTime: new Date(),
     })
-    // Cerrar sesión y redirigir
-    /* await auth.signOut()
-    router.push("/") */
+    // Ahora el signOut y redirección se harán en el snapshot
   }
 
   const deleteSession = async () => {
