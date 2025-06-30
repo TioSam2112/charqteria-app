@@ -135,8 +135,8 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
       </div>
       {/* Mostrar info de firma si existe */}
       {isSigned && (
-        <span className="text-[9px] sm:text-[11px] text-neutral-400 ml-4 sm:ml-6 mt-1">
-          Firmado por: <span className="text-yellow-400">{novelty.changeReviewedBy}</span> el{" "}
+        <span className="text-[9px] sm:text-[11px] text-neutral-400 mt-1">
+          Firmado por: <span className="text-yellow-400">{novelty.changeReviewedBy}</span> <br/> el{" "}
           {novelty.changeReviewedAt ? new Date(novelty.changeReviewedAt).toLocaleString("es-CO") : ""}
         </span>
       )}

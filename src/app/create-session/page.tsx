@@ -179,10 +179,10 @@ const CreateSessionPage = () => {
                           {vehicles.map((vehicle) => (
                             <SelectItem
                               key={vehicle.id}
-                              value={`${vehicle.brand} ${vehicle.model}`}
+                              value={`${vehicle.brand} ${vehicle.plate}`}
                               className="text-white hover:bg-yellow-500/20"
                             >
-                              {`${vehicle.brand} ${vehicle.model} ${vehicle.plate}`}
+                              {`${vehicle.brand} ${vehicle.plate}`}
                             </SelectItem>
                           ))}
                         </SelectContent>

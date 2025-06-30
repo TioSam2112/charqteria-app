@@ -27,33 +27,32 @@
 
 /* Columna de descripción inteligente */
 .description-cell {
-  /* En pantallas grandes: ancho fijo */
-  @apply max-w-xs;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  white-space: normal;
-  /* Evitar cortes feos de palabras */
-  word-break: normal;
-  hyphens: none;
-  line-height: 1.4;
+  @apply max-w-lg w-full whitespace-pre-line;
 }
 
 /* En pantallas medianas: un poco más de espacio */
 @media (max-width: 1024px) and (min-width: 768px) {
   .description-cell {
-    @apply max-w-sm;
+    @apply max-w-md;
   }
 }
 
 /* En pantallas pequeñas: más flexible pero con límite */
 @media (max-width: 767px) {
   .description-cell {
-    @apply max-w-[200px];
-    min-width: 150px;
-    /* Mejor manejo de texto en móviles */
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    @apply max-w-full min-w-0;
+  }
+  .responsive-table-container table {
+    min-width: 700px;
+  }
+  .mobile-hide-landscape {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+  .mobile-hide-landscape {
+    display: none !important;
   }
 }
 
@@ -202,7 +201,7 @@
 
 /* Sidebar responsivo */
 .responsive-sidebar {
-  @apply transition-all duration-300;
+  @apply transition-all duration-300 bg-black;
 }
 
 @media (max-width: 768px) {
@@ -344,4 +343,23 @@
 /* Ocultar la card de recibido en pantalla normal */
 .print-signature-card {
   display: none;
+}
+
+.novelty-type-cell {
+  @apply flex flex-col items-start;
+  line-height: 1.2;
+}
+.novelty-type-secondary {
+  @apply text-xs text-yellow-300;
+}
+
+/* Cambio vertical y ordenado */
+.change-cell {
+  @apply flex flex-col gap-1 items-start;
+}
+.change-signature {
+  @apply text-xs text-yellow-200;
+}
+.change-date {
+  @apply text-xs text-neutral-400;
 }
