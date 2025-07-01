@@ -58,7 +58,7 @@ export const NoveltyFilter = ({ novelties, selectedNovelty, onNoveltyChange, onC
           {allSelected ? 'Todas las novedades' : selectedNovelty.join(', ')}
         </button>
         {open && (
-          <div className="absolute left-0 mt-2 z-20 bg-neutral-900 border border-yellow-500/30 rounded-xl shadow-2xl min-w-[220px] max-h-72 overflow-y-auto p-2 animate-fade-in">
+          <div className="absolute left-0 mt-2 z-20 bg-neutral-900 border border-yellow-500/30 rounded-xl shadow-2xl min-w-[220px] h-[16rem] overflow-y-auto p-2 animate-fade-in">
             <div className="flex flex-col gap-1">
               {novelties.map((novelty) => (
                 <label key={novelty.id} className="flex items-center gap-2 py-2 px-2 hover:bg-yellow-500/10 rounded cursor-pointer text-white text-sm transition">

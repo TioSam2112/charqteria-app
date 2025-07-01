@@ -18,7 +18,7 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
 
   // Solo mostrar para novedades específicas
   const isTargetNovelty =
-    novelty.noveltyType === "Cambio" || novelty.noveltyType === "Devolución y reintegro de mercancía" || "Sobrante de ruta"
+    novelty.noveltyType === "Cambio" || novelty.noveltyType === "Descuento y reintegro de mercancía" || "Sobrante de ruta"
 
   if (!isTargetNovelty) {
     return null
