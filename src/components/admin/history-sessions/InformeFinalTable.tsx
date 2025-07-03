@@ -483,11 +483,11 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Card de recibido para impresión */}
-      <div className="print-signature-card">
-        <div style={{ fontWeight: "bold", marginBottom: 12 }}>Recibido conforme</div>
-        <div style={{ height: 60, borderBottom: "1px solid #000", marginBottom: 8 }}></div>
-        <div style={{ fontSize: 14, color: "#333" }}>Firma y nombre del responsable</div>
-        <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Fecha: ________________________</div>
+      <div className="print-signature-card flex flex-col items-start border border-black bg-white text-black w-full max-w-xs p-3 rounded mt-4">
+        <div className="font-bold mb-3">Recibido conforme</div>
+        <div className="w-full h-14 border-b border-black mb-2"></div>
+        <div className="text-base text-black">Firma y nombre del responsable</div>
+        <div className="text-sm text-neutral-600 mt-2">Fecha: ________________________</div>
       </div>
     </div>
   )
