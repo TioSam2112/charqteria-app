@@ -70,10 +70,10 @@ interface InformeFinalTableProps {
 
 // Utilidad para convertir a Date
 function toDateSafe(value: any): Date {
-  if (value instanceof Date) return value;
-  if (typeof value === 'string') return new Date(value);
-  if (value && typeof value.toDate === 'function') return value.toDate(); // Firestore Timestamp
-  return new Date(); // fallback
+  if (value instanceof Date) return value
+  if (typeof value === "string") return new Date(value)
+  if (value && typeof value.toDate === "function") return value.toDate() // Firestore Timestamp
+  return new Date() // fallback
 }
 
 export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
@@ -221,15 +221,15 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
   const canInteract = isControlCambios && (!isSigned || isSignedByCurrentUser)
 
   return (
-    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-2xl">
-      <div className="responsive-header mb-6 sm:mb-8">
-        <div className="flex items-center gap-3">
-          <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
+    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 lg:p-5 mb-4 sm:mb-6 shadow-2xl">
+      <div className="responsive-header mb-4 sm:mb-6">
+        <div className="flex items-center gap-2">
+          <FileText className="w-5 h-5 sm:w-7 sm:h-7 text-yellow-500" />
           <h1 className="responsive-subtitle font-bold text-white">Informe Final Poblaciones</h1>
         </div>
         <Button
           onClick={handlePrint}
-          className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 sm:px-6 py-2 sm:py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25"
+          className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-3 sm:px-4 py-2 rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25"
         >
           <Printer className="w-4 h-4 mr-2" />
           <span className="hidden sm:inline">Imprimir Informe</span>
@@ -238,17 +238,17 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Información de la sesión */}
-      <div className="session-info-grid mb-6 sm:mb-8">
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+      <div className="session-info-grid mb-4 sm:mb-6">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <MapPin className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Rutas</p>
           </div>
           <p className="text-white font-semibold text-sm sm:text-base">{session.route?.join(" → ") || "-"}</p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Fecha</p>
           </div>
@@ -257,8 +257,8 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
           </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <Car className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Vehículo</p>
           </div>
@@ -267,16 +267,16 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
           </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <User className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Encargado</p>
           </div>
           <p className="text-white font-semibold text-sm sm:text-base">{session.creator.name}</p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <Users className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Acompañantes</p>
           </div>
@@ -285,8 +285,8 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
           </p>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10">
+          <div className="flex items-center gap-2 mb-1">
             <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
             <p className="text-neutral-400 text-xs sm:text-sm font-medium">Total Venta</p>
           </div>
@@ -297,9 +297,9 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Tabla de novedades */}
-      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-6 sm:mb-8 print-hide-novelties">
-        <div className="p-3 sm:p-4 border-b border-white/10">
-          <div className="flex flex-col gap-4">
+      <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10 mb-4 sm:mb-6 print-hide-novelties">
+        <div className="p-2 sm:p-3 border-b border-white/10">
+          <div className="flex flex-col gap-3">
             <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
               <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
               Detalle de Novedades
@@ -313,34 +313,34 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
           </div>
         </div>
         <div className="responsive-table-container">
-          <Table>
+          <Table className="informe-table-optimized">
             <TableHeader>
               <TableRow className="border-white/10">
-                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                <TableHead className="text-yellow-400 font-semibold informe-col-registrador">
                   <span className="text-xs sm:text-sm">Registrador</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                <TableHead className="text-yellow-400 font-semibold informe-col-cliente">
                   <span className="text-xs sm:text-sm">Cliente</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
+                <TableHead className="text-yellow-400 font-semibold informe-col-poblacion">
                   <span className="text-xs sm:text-sm">Población</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell">
+                <TableHead className="text-yellow-400 font-semibold informe-col-novedad">
                   <span className="text-xs sm:text-sm">Novedad</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell-sm mobile-hide-secondary">
+                <TableHead className="text-yellow-400 font-semibold informe-col-valor mobile-hide-secondary">
                   <span className="text-xs sm:text-sm">Valor</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold">
+                <TableHead className="text-yellow-400 font-semibold informe-col-detalle">
                   <span className="text-xs sm:text-sm">Detalle</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide-primary">
+                <TableHead className="text-yellow-400 font-semibold informe-col-registro mobile-hide-primary">
                   <span className="text-xs sm:text-sm">Registro</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide-primary">
+                <TableHead className="text-yellow-400 font-semibold informe-col-actualizado mobile-hide-primary">
                   <span className="text-xs sm:text-sm">Actualizado</span>
                 </TableHead>
-                <TableHead className="text-yellow-400 font-semibold min-width-cell-lg">
+                <TableHead className="text-yellow-400 font-semibold informe-col-cambio">
                   <span className="text-xs sm:text-sm">Cambio</span>
                 </TableHead>
               </TableRow>
@@ -348,7 +348,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
             <TableBody>
               {Object.keys(groupedNovelties).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-6 sm:py-8">
+                  <TableCell colSpan={9} className="text-center py-4 sm:py-6">
                     <div className="text-neutral-400 text-sm sm:text-base">
                       {selectedNovelty.length === 0
                         ? "No hay novedades registradas en esta sesión"
@@ -363,50 +363,53 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       key={nov.id}
                       className="border-white/10 hover:bg-yellow-500/5 transition-colors duration-200"
                     >
-                      <TableCell className="text-neutral-300 mobile-table-cell">
-                        <span className="text-xs sm:text-sm">{nov.registrador || "-"}</span>
+                      <TableCell className="text-neutral-300 informe-col-registrador">
+                        <div className="informe-cell-content text-xs sm:text-sm">{nov.registrador || "-"}</div>
                       </TableCell>
-                      <TableCell className="text-white font-medium mobile-table-cell">
-                        <span className="text-xs sm:text-sm">{nov.client || "-"}</span>
+                      <TableCell className="text-white font-medium informe-col-cliente">
+                        <div className="informe-cell-content text-xs sm:text-sm">{nov.client || "-"}</div>
                       </TableCell>
-                      <TableCell>
-                        <span className="px-1 sm:px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-[10px] sm:text-xs font-medium">
+                      <TableCell className="informe-col-poblacion">
+                        <span className="px-1 sm:px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-[10px] sm:text-xs font-medium informe-badge-wrap">
                           {population}
                         </span>
                       </TableCell>
-                      <TableCell>
-                        <span className="px-1 sm:px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-[10px] sm:text-xs font-medium">
+                      <TableCell className="informe-col-novedad">
+                        <span className="px-1 sm:px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-[10px] sm:text-xs font-medium informe-badge-wrap">
                           {nov.noveltyType}
                         </span>
                       </TableCell>
-                      <TableCell className="text-green-400 font-semibold mobile-table-cell mobile-hide-secondary">
-                        <span className="text-xs sm:text-sm">
+                      <TableCell className="text-green-400 font-semibold informe-col-valor mobile-hide-secondary">
+                        <div className="informe-cell-content text-xs sm:text-sm">
                           {nov.value !== undefined
                             ? nov.value.toLocaleString("es-CO", { style: "currency", currency: "COP" })
                             : "-"}
-                        </span>
+                        </div>
                       </TableCell>
-                      <TableCell>
-                        <DescriptionCell
-                          text={nov.detail}
-                          maxLength={window.innerWidth < 768 ? 80 : 120}
-                        />
+                      <TableCell className="informe-col-detalle">
+                        <div className="informe-cell-detalle">
+                          <DescriptionCell text={nov.detail} maxLength={window.innerWidth < 768 ? 120 : 180} />
+                        </div>
                       </TableCell>
-                      <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
-                        <span className="text-xs">{format(new Date(nov.createdAt), "dd/MM/yy HH:mm", { locale: es })}</span>
+                      <TableCell className="text-neutral-300 informe-col-registro mobile-hide-primary">
+                        <div className="informe-cell-content text-xs">
+                          {format(new Date(nov.createdAt), "dd/MM/yy HH:mm", { locale: es })}
+                        </div>
                       </TableCell>
-                      <TableCell className="text-neutral-300 mobile-hide-primary mobile-table-cell">
-                        <span className="text-xs">
+                      <TableCell className="text-neutral-300 informe-col-actualizado mobile-hide-primary">
+                        <div className="informe-cell-content text-xs">
                           {nov.updatedAt ? format(new Date(nov.updatedAt), "dd/MM/yy HH:mm", { locale: es }) : "-"}
-                        </span>
+                        </div>
                       </TableCell>
-                      <TableCell>
-                        <ChangeCheck
-                          novelty={nov}
-                          sessionId={session.id}
-                          userRole={userRole}
-                          onUpdate={handleUpdate}
-                        />
+                      <TableCell className="informe-col-cambio">
+                        <div className="informe-change-cell">
+                          <ChangeCheck
+                            novelty={nov}
+                            sessionId={session.id}
+                            userRole={userRole}
+                            onUpdate={handleUpdate}
+                          />
+                        </div>
                       </TableCell>
                     </TableRow>
                   )),
@@ -418,17 +421,17 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       </div>
 
       {/* Resumen de la sesión */}
-      <div className="mb-6 sm:mb-8 w-full">
+      <div className="mb-4 sm:mb-6 w-full">
         <SessionSummary initialAmount={session.amount || 0} novelties={noveltiesOnSession} />
       </div>
 
       {/* Sección de revisión */}
-      <div className="bg-white/5 rounded-xl p-4 sm:p-6 border border-white/10 print-hide-review">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10 print-hide-review">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
             {canInteract ? (
               <>
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="review"
@@ -453,7 +456,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
               </>
             ) : (
               <>
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
                   <span className="w-4 h-4 sm:w-5 sm:h-5 inline-block align-middle">
                     {isReviewed ? (
                       <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
@@ -469,7 +472,7 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
             )}
           </div>
           {isReviewed && reviewedAt && (
-            <div className="flex items-center gap-2 text-green-400 bg-green-500/10 px-3 py-2 rounded-lg border border-green-500/20 w-fit">
+            <div className="flex items-center gap-2 text-green-400 bg-green-500/10 px-2 py-1 rounded-lg border border-green-500/20 w-fit">
               <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs sm:text-sm font-medium">
                 Revisado el {format(new Date(reviewedAt), "d/M/yyyy 'a las' HH:mm", { locale: es })}
@@ -481,10 +484,10 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
 
       {/* Card de recibido para impresión */}
       <div className="print-signature-card">
-        <div style={{ fontWeight: 'bold', marginBottom: 12 }}>Recibido conforme</div>
-        <div style={{ height: 60, borderBottom: '1px solid #000', marginBottom: 8 }}></div>
-        <div style={{ fontSize: 14, color: '#333' }}>Firma y nombre del responsable</div>
-        <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Fecha: ________________________</div>
+        <div style={{ fontWeight: "bold", marginBottom: 12 }}>Recibido conforme</div>
+        <div style={{ height: 60, borderBottom: "1px solid #000", marginBottom: 8 }}></div>
+        <div style={{ fontSize: 14, color: "#333" }}>Firma y nombre del responsable</div>
+        <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Fecha: ________________________</div>
       </div>
     </div>
   )

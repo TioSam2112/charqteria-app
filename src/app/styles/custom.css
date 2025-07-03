@@ -25,6 +25,233 @@
   background: rgba(255, 255, 0.5);
 }
 
+/* ESTILOS ESPECÍFICOS PARA LA TABLA DE INFORME FINAL */
+.informe-table-optimized {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1300px; /* Aumentado para dar más espacio */
+}
+
+.informe-table-optimized th,
+.informe-table-optimized td {
+  @apply px-2 py-2 text-left align-top;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: normal; /* Permitir saltos de línea */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.informe-table-optimized th:last-child,
+.informe-table-optimized td:last-child {
+  border-right: none;
+}
+
+/* Columnas específicas con anchos más generosos */
+.informe-col-registrador {
+  width: 140px;
+  min-width: 140px;
+  max-width: 140px;
+}
+
+.informe-col-cliente {
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+}
+
+.informe-col-poblacion {
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+}
+
+.informe-col-novedad {
+  width: 160px; /* Aumentado para permitir saltos de línea */
+  min-width: 160px;
+  max-width: 160px;
+}
+
+.informe-col-valor {
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+}
+
+/* COLUMNA DETALLE - Sigue siendo la más grande pero un poco reducida */
+.informe-col-detalle {
+  width: auto;
+  min-width: 250px; /* Reducido ligeramente */
+}
+
+.informe-col-registro {
+  width: 100px; /* Aumentado para fechas completas */
+  min-width: 100px;
+  max-width: 100px;
+}
+
+.informe-col-actualizado {
+  width: 100px; /* Aumentado para fechas completas */
+  min-width: 100px;
+  max-width: 100px;
+}
+
+.informe-col-cambio {
+  width: 130px; /* Aumentado para mejor presentación */
+  min-width: 130px;
+  max-width: 130px;
+}
+
+/* Contenido de celdas SIN truncate */
+.informe-cell-content {
+  @apply w-full;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* ELIMINAR truncate de celdas fijas */
+.informe-cell-fixed {
+  @apply w-full;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Específico para la celda de detalle */
+.informe-cell-detalle {
+  @apply w-full;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* Mejorar la celda de cambio */
+.informe-change-cell {
+  @apply flex flex-col gap-1 items-start justify-start;
+  line-height: 1.2;
+}
+
+.informe-change-status {
+  @apply text-xs font-medium;
+}
+
+.informe-change-details {
+  @apply text-xs text-neutral-400;
+  line-height: 1.1;
+}
+
+.informe-change-approved {
+  @apply text-green-400;
+}
+
+.informe-change-pending {
+  @apply text-yellow-400;
+}
+
+.informe-change-signature {
+  @apply text-xs text-yellow-300;
+  word-break: break-all;
+}
+
+/* Estilos específicos para badges que necesitan salto de línea */
+.informe-badge-wrap {
+  @apply inline-block;
+  white-space: normal !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+/* Responsividad específica para la tabla de informe */
+@media (max-width: 1400px) {
+  .informe-table-optimized {
+    min-width: 1200px;
+  }
+
+  .informe-col-detalle {
+    min-width: 220px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .informe-table-optimized {
+    min-width: 1000px;
+  }
+
+  .informe-col-registrador {
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+  }
+
+  .informe-col-cliente {
+    width: 100px;
+    min-width: 100px;
+    max-width: 100px;
+  }
+
+  .informe-col-novedad {
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
+  }
+
+  .informe-col-detalle {
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  .informe-table-optimized {
+    min-width: 800px;
+  }
+
+  .informe-col-registrador {
+    width: 100px;
+    min-width: 100px;
+    max-width: 100px;
+  }
+
+  .informe-col-cliente {
+    width: 80px;
+    min-width: 80px;
+    max-width: 80px;
+  }
+
+  .informe-col-poblacion {
+    width: 90px;
+    min-width: 90px;
+    max-width: 90px;
+  }
+
+  .informe-col-novedad {
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+  }
+
+  .informe-col-valor {
+    width: 80px;
+    min-width: 80px;
+    max-width: 80px;
+  }
+
+  .informe-col-detalle {
+    min-width: 180px;
+  }
+
+  .informe-col-cambio {
+    width: 110px;
+    min-width: 110px;
+    max-width: 110px;
+  }
+}
+
 /* Columna de descripción inteligente */
 .description-cell {
   @apply max-w-lg w-full whitespace-pre-line;
@@ -289,7 +516,8 @@
 
 /* --- ESTILOS PARA IMPRESIÓN --- */
 @media print {
-  html, body {
+  html,
+  body {
     height: auto !important;
     max-height: 100vh !important;
     width: 100vw !important;
@@ -297,7 +525,9 @@
     overflow: hidden !important;
   }
   /* Eliminar saltos de página automáticos */
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     page-break-before: avoid !important;
     page-break-after: avoid !important;
     page-break-inside: avoid !important;
@@ -306,11 +536,24 @@
     break-inside: avoid !important;
   }
   /* Márgenes y paddings mínimos */
-  body, .responsive-container, .admin-layout-main, .session-info-grid, .dashboard-container {
+  body,
+  .responsive-container,
+  .admin-layout-main,
+  .session-info-grid,
+  .dashboard-container {
     margin: 0 !important;
     padding: 0 !important;
   }
-  .bg-white\/5, .rounded-xl, .rounded-2xl, .p-4, .p-3, .sm\:p-4, .sm\:p-6, .lg\:p-8, .mb-6, .sm\:mb-8 {
+  .bg-white\/5,
+  .rounded-xl,
+  .rounded-2xl,
+  .p-4,
+  .p-3,
+  .sm\:p-4,
+  .sm\:p-6,
+  .lg\:p-8,
+  .mb-6,
+  .sm\:mb-8 {
     padding: 4px !important;
     margin-bottom: 4px !important;
     border-radius: 4px !important;

@@ -18,10 +18,18 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
 
   // Solo mostrar para novedades específicas
   const isTargetNovelty =
-    novelty.noveltyType === "Cambio" || novelty.noveltyType === "Descuento y reintegro de mercancía" || "Sobrante de ruta"
+    novelty.noveltyType === "Cambio" ||
+    novelty.noveltyType === "Descuento y reintegro de mercancía" ||
+    "Sobrante de ruta"
 
   if (!isTargetNovelty) {
-    return null
+    return (
+      <div className="informe-change-cell">
+        <div className="informe-change-status text-neutral-500">
+          <span className="text-xs">N/A</span>
+        </div>
+      </div>
+    )
   }
 
   // Solo puede firmar/quitar check el usuario control_cambios que lo firmó
@@ -48,7 +56,7 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
       const updatedNovelties = novelties.map((nov: any) => {
         if (nov.id === novelty.id) {
           // Copia profunda para no perder campos
-          const original = { ...nov, client: nov.client || "" };
+          const original = { ...nov, client: nov.client || "" }
           if (hasChange === null) {
             // Quitar firma: pon los campos de cambio en null para que Firebase lo acepte
             return {
@@ -80,11 +88,11 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
   }
 
   return (
-    <div className="flex flex-col gap-1 min-w-[140px] sm:min-w-[160px]">
-      <div className="flex items-center gap-1 sm:gap-2">
-        <span className="text-[10px] sm:text-xs text-neutral-400 mr-1 sm:mr-2">Cambio:</span>
-        {canInteract ? (
-          <>
+    <div className="informe-change-cell">
+      {canInteract ? (
+        <>
+          {/* Botones interactivos */}
+          <div className="flex items-center gap-1 mb-1">
             <button
               onClick={() => handleChangeCheck(true)}
               disabled={isUpdating || (novelty.hasChange === true && !!isSigned)}
@@ -95,7 +103,7 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
               }`}
               title="Tiene cambio"
             >
-              <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+              <CheckCircle className="w-3 h-3" />
             </button>
             <button
               onClick={() => handleChangeCheck(false)}
@@ -107,38 +115,59 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
               }`}
               title="No tiene cambio"
             >
-              <XCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+              <XCircle className="w-3 h-3" />
             </button>
-            {isSigned && (
-              <button
-                onClick={() => handleChangeCheck(null)}
-                disabled={isUpdating}
-                className="ml-1 sm:ml-2 px-1 sm:px-2 py-1 text-[10px] sm:text-xs rounded bg-neutral-700 text-neutral-300 border border-white/10 hover:bg-red-500/20 hover:text-red-400 transition-all duration-200"
-                title="Quitar firma"
-              >
-                <span className="hidden sm:inline">Quitar firma</span>
-                <span className="sm:hidden">Quitar</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            {novelty.hasChange !== undefined && (
-              <span
-                className={`text-[10px] sm:text-xs font-semibold ml-1 sm:ml-2 ${novelty.hasChange ? "text-green-400" : "text-red-400"}`}
-              >
-                {novelty.hasChange ? "✓ Sí" : "✗ No"}
-              </span>
-            )}
-          </>
-        )}
-      </div>
-      {/* Mostrar info de firma si existe */}
+          </div>
+
+          {/* Botón quitar firma */}
+          {isSigned && (
+            <button
+              onClick={() => handleChangeCheck(null)}
+              disabled={isUpdating}
+              className="px-1 py-0.5 text-xs rounded bg-neutral-700 text-neutral-300 border border-white/10 hover:bg-red-500/20 hover:text-red-400 transition-all duration-200 mb-1"
+              title="Quitar firma"
+            >
+              Quitar
+            </button>
+          )}
+
+          {/* Estado actual */}
+          {novelty.hasChange !== undefined && (
+            <div className={`informe-change-status ${novelty.hasChange ? "informe-change-approved" : "text-red-400"}`}>
+              {novelty.hasChange ? "✓ Sí" : "✗ No"}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* Vista de solo lectura */}
+          {novelty.hasChange !== undefined ? (
+            <div className={`informe-change-status ${novelty.hasChange ? "informe-change-approved" : "text-red-400"}`}>
+              {novelty.hasChange ? "✓ Sí" : "✗ No"}
+            </div>
+          ) : (
+            <div className="informe-change-status text-neutral-500">
+              <span className="text-xs">Pendiente</span>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Información de firma */}
       {isSigned && (
-        <span className="text-[9px] sm:text-[11px] text-neutral-400 mt-1">
-          Firmado por: <span className="text-yellow-400">{novelty.changeReviewedBy}</span> <br/> el{" "}
-          {novelty.changeReviewedAt ? new Date(novelty.changeReviewedAt).toLocaleString("es-CO") : ""}
-        </span>
+        <div className="informe-change-details">
+          <div className="informe-change-signature">{novelty.changeReviewedBy?.split("@")[0]}</div>
+          <div className="text-xs text-neutral-400">
+            {novelty.changeReviewedAt &&
+              new Date(novelty.changeReviewedAt).toLocaleDateString("es-CO", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+          </div>
+        </div>
       )}
     </div>
   )

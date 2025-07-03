@@ -18,11 +18,11 @@ export const DescriptionCell = ({ text, maxLength = 100 }: DescriptionCellProps)
 
   return (
     <div className="description-cell">
-      <div className="text-xs sm:text-sm break-words leading-relaxed text-white">{displayText}</div>
+      <div className="text-xs sm:text-sm break-words leading-tight text-white whitespace-pre-wrap">{displayText}</div>
       {shouldTruncate && (
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="description-toggle flex items-center gap-1 mt-1"
+          className="description-toggle flex items-center gap-1 mt-1 text-xs"
           title={isExpanded ? "Ver menos" : "Ver más"}
         >
           {isExpanded ? (
