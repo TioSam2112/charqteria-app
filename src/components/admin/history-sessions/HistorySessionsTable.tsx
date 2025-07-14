@@ -13,7 +13,7 @@ interface Session {
   creatorName: string
   creatorId: string
   vehicleName: string
-  route: string
+  route?: string[]
   participants: number
   novelties: number
 }
@@ -122,7 +122,7 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
                 <span className="text-xs sm:text-sm">{session.vehicleName}</span>
               </TableCell>
               <TableCell className="text-neutral-300 mobile-hide mobile-table-cell">
-                <span className="text-xs sm:text-sm">{session.route}</span>
+                <span className="text-xs sm:text-sm">{session.route?.join(" → ") || "-"}</span>
               </TableCell>
               <TableCell className="text-center">
                 <span className="px-1 sm:px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-medium">
