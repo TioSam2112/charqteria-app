@@ -4,7 +4,8 @@ import { Button } from "@/components/helpers/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/helpers/components/ui/table"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock, Trash2 } from "lucide-react"
+import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock, Trash2, MapPin } from "lucide-react"
+import { useState } from "react"
 
 interface Session {
   id: string
@@ -25,6 +26,11 @@ interface HistorySessionsTableProps {
 }
 
 export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: HistorySessionsTableProps) => {
+  const [page, setPage] = useState(0)
+  const pageSize = 10
+  const totalPages = Math.ceil(sessions.length / pageSize)
+  const paginatedSessions = sessions.slice(page * pageSize, (page + 1) * pageSize)
+
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       active: { color: "bg-green-500/20 text-green-400 border-green-500/30", icon: Clock },
@@ -53,75 +59,75 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
       <Table>
         <TableHeader>
           <TableRow className="border-white/10 hover:bg-white/5">
-            <TableHead className="text-yellow-400 font-semibold min-width-cell">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Fecha</span>
                 <span className="sm:hidden">Fecha</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <User className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Creador</span>
                 <span className="sm:hidden">Creador</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Estado</span>
                 <span className="sm:hidden">Est</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <Car className="w-3 h-3 sm:w-4 sm:h-4" />
                 Vehículo
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide">
-              <div className="flex items-center gap-2">
-                <Car className="w-3 h-3 sm:w-4 sm:h-4" />
+            <TableHead className="text-yellow-400 font-semibold min-width-cell mobile-hide text-center">
+              <div className="flex items-center gap-2 justify-center">
+                <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
                 Poblaciones
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <Users className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Participantes</span>
                 <span className="sm:hidden">Part</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm">
-              <div className="flex items-center gap-2">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm text-center">
+              <div className="flex items-center gap-2 justify-center">
                 <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">Novedades</span>
                 <span className="sm:hidden">Nov</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell-lg">Acciones</TableHead>
+            <TableHead className="text-yellow-400 font-semibold min-width-cell-lg text-center">Acciones</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {sessions.map((session) => (
+          {paginatedSessions.map((session) => (
             <TableRow key={session.id} className="border-white/10 hover:bg-white/5 transition-colors duration-200">
-              <TableCell className="text-neutral-300 mobile-table-cell">
-                <div className="flex items-center gap-2">
+              <TableCell className="text-neutral-300 mobile-table-cell text-center">
+                <div className="flex items-center gap-2 justify-center">
                   <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
                   <span className="text-xs sm:text-sm">
                     {session.createdAt ? format(new Date(session.createdAt), "dd/MM/yy", { locale: es }) : "-"}
                   </span>
                 </div>
               </TableCell>
-              <TableCell className="text-white font-medium mobile-table-cell">
+              <TableCell className="text-white font-medium mobile-table-cell text-center">
                 <span className="text-xs sm:text-sm">{session.creatorName}</span>
               </TableCell>
-              <TableCell>{getStatusBadge(session.status)}</TableCell>
-              <TableCell className="text-neutral-300 mobile-hide mobile-table-cell">
+              <TableCell className="text-center">{getStatusBadge(session.status)}</TableCell>
+              <TableCell className="text-neutral-300 mobile-hide mobile-table-cell text-center">
                 <span className="text-xs sm:text-sm">{session.vehicleName}</span>
               </TableCell>
-              <TableCell className="text-neutral-300 mobile-hide mobile-table-cell">
+              <TableCell className="text-neutral-300 mobile-hide mobile-table-cell text-center">
                 <span className="text-xs sm:text-sm">{session.route?.join(" → ") || "-"}</span>
               </TableCell>
               <TableCell className="text-center">
@@ -134,8 +140,8 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
                   {session.novelties}
                 </span>
               </TableCell>
-              <TableCell>
-                <div className="responsive-button-group">
+              <TableCell className="text-center">
+                <div className="responsive-button-group flex justify-center">
                   <Button
                     variant="outline"
                     size="sm"
@@ -162,6 +168,30 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
           ))}
         </TableBody>
       </Table>
+      {/* Paginación */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-4">
+          <button
+            className="px-2 py-1 rounded bg-neutral-800 text-white border border-neutral-600 disabled:opacity-50"
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={page === 0}
+            title="Anterior"
+          >
+            &#8592; Anterior
+          </button>
+          <span className="text-sm text-neutral-400">
+            Página {page + 1} de {totalPages}
+          </span>
+          <button
+            className="px-2 py-1 rounded bg-neutral-800 text-white border border-neutral-600 disabled:opacity-50"
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={page === totalPages - 1}
+            title="Siguiente"
+          >
+            Siguiente &#8594;
+          </button>
+        </div>
+      )}
     </div>
   )
 }

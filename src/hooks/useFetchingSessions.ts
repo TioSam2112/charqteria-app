@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { collection, query, orderBy, getDocs, onSnapshot } from "firebase/firestore"
 import { db } from "@/config/firebase.config"
+import { Population } from "@/types/globals"
 
 interface Session {
   id: string
@@ -11,6 +12,7 @@ interface Session {
   vehicleName: string
   participants: number
   novelties: number
+  route?: string[] // <-- Añadido para que la tabla reciba los nombres
 }
 
 const useFetchingSessions = () => {
@@ -18,36 +20,65 @@ const useFetchingSessions = () => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const sessionsRef = collection(db, "sessions")
-    const q = query(sessionsRef, orderBy("createdAt", "desc"))
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      try {
-        const sessionsData = querySnapshot.docs.map((doc) => {
-          const data = doc.data()
-          const participants = Array.isArray(data.participants) ? data.participants : []
-          const novelties = Array.isArray(data.novelties) ? data.novelties : []
+    let populationsMap: Record<string, string> = {}
 
-          return {
-            id: doc.id,
-            createdAt: data.createdAt?.toDate() || new Date(),
-            status: data.status || "No disponible",
-            creatorName: data.creatorName || "No disponible",
-            creatorId: data.creatorId || "No disponible",
-            vehicleName: data.vehicleName || "No disponible",
-            participants: participants.length,
-            novelties: novelties.length,
+    // Función para obtener las poblaciones y crear un mapa id->nombre
+    const fetchPopulationsMap = async () => {
+      const populationsSnapshot = await getDocs(collection(db, "populations"))
+      const populationsData = populationsSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as Population),
+      }))
+      populationsMap = populationsData.reduce((acc, pop) => {
+        acc[pop.id] = pop.name
+        return acc
+      }, {} as Record<string, string>)
+    }
+
+    const fetchSessions = async () => {
+      try {
+        await fetchPopulationsMap()
+        const sessionsRef = collection(db, "sessions")
+        const q = query(sessionsRef, orderBy("createdAt", "desc"))
+        onSnapshot(q, (querySnapshot) => {
+          try {
+            const sessionsData = querySnapshot.docs.map((doc) => {
+              const data = doc.data()
+              const participants = Array.isArray(data.participants) ? data.participants : []
+              const novelties = Array.isArray(data.novelties) ? data.novelties : []
+              // Mapear los IDs de la ruta a nombres
+              let routeNames: string[] = []
+              if (Array.isArray(data.route)) {
+                routeNames = data.route.map((id: string) => populationsMap[id] || id)
+              }
+              return {
+                id: doc.id,
+                createdAt: data.createdAt?.toDate() || new Date(),
+                status: data.status || "No disponible",
+                creatorName: data.creatorName || "No disponible",
+                creatorId: data.creatorId || "No disponible",
+                vehicleName: data.vehicleName || "No disponible",
+                participants: participants.length,
+                novelties: novelties.length,
+                route: routeNames,
+              }
+            })
+            setSessions(sessionsData)
+          } catch (err) {
+            console.error("Error fetching sessions:", err)
+            setError("Error al cargar las sesiones")
           }
+        }, (err) => {
+          console.error("Error en onSnapshot:", err)
+          setError("Error al cargar las sesiones")
         })
-        setSessions(sessionsData)
       } catch (err) {
-        console.error("Error fetching sessions:", err)
-        setError("Error al cargar las sesiones")
+        setError("Error al cargar las sesiones o poblaciones")
       }
-    }, (err) => {
-      console.error("Error en onSnapshot:", err)
-      setError("Error al cargar las sesiones")
-    })
-    return () => unsubscribe()
+    }
+
+    fetchSessions()
+    // No hay return de unsubscribe porque onSnapshot está dentro de fetchSessions
   }, [])
 
   return { sessions, setSessions, error }
