@@ -64,5 +64,9 @@ export interface NoveltyOnSession {
   hasChange?: boolean;
   changeReviewedBy?: string;
   changeReviewedAt?: string;
+  // Campos para transferencia
+  hasTransfer?: boolean;
+  transferReviewedBy?: string;
+  transferReviewedAt?: string;
   isPending?: boolean;
 }

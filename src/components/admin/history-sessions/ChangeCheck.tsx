@@ -132,9 +132,13 @@ export const ChangeCheck = ({ novelty, sessionId, userRole, onUpdate }: ChangeCh
           )}
 
           {/* Estado actual */}
-          {novelty.hasChange !== undefined && (
-            <div className={`informe-change-status ${novelty.hasChange ? "informe-change-approved" : "text-red-400"}`}>
-              {novelty.hasChange ? "✓ Sí" : "✗ No"}
+          {novelty.hasChange === true ? (
+            <div className="informe-change-status informe-change-approved">✓ Sí</div>
+          ) : novelty.hasChange === false ? (
+            <div className="informe-change-status text-red-400">✗ No</div>
+          ) : (
+            <div className="informe-change-status text-neutral-500">
+              <span className="text-xs">Pendiente</span>
             </div>
           )}
         </>

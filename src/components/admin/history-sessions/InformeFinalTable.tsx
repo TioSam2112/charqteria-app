@@ -16,6 +16,7 @@ import { DescriptionCell } from "./DescriptionCell"
 import useUserRole from "@/hooks/useUserRole"
 import { NoveltyFilter } from "./NoveltyFilter"
 import useFetchingNovelties from "@/hooks/useFetchingNovelties"
+import { TransferCheck } from "./TransferCheck"
 
 interface Participant {
   name: string
@@ -47,6 +48,9 @@ interface Novelty {
   hasChange?: boolean
   changeReviewedBy?: string
   changeReviewedAt?: string
+  hasTransfer?: boolean
+  transferReviewedBy?: string
+  transferReviewedAt?: string
 }
 
 interface SessionDetails {
@@ -95,13 +99,50 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     setFilteredNovelties(filtered)
   }, [selectedNovelty, session.novelties])
 
+  // Al montar, traer siempre las novedades más recientes de Firebase
+  useEffect(() => {
+    const fetchLatestSession = async () => {
+      const sessionRef = doc(db, "sessions", session.id)
+      const sessionSnap = await getDoc(sessionRef)
+      if (sessionSnap.exists()) {
+        const data = sessionSnap.data()
+        // Mapear y combinar campos de Novelty y NoveltyOnSession (igual que handleUpdate)
+        const mappedNovelties = (data.novelties || []).map((nov: any) => ({
+          // Campos de Novelty
+          id: nov.id,
+          type: nov.type || nov.noveltyType || "",
+          description: nov.description || nov.detail || "",
+          createdAt: toDateSafe(nov.createdAt),
+          updatedAt: nov.updatedAt ? toDateSafe(nov.updatedAt) : undefined,
+          createdBy: nov.createdBy || { name: "", email: "" },
+          client: nov.client || "",
+          population: nov.population || "",
+          value: nov.value || 0,
+          detail: nov.detail || nov.description || "",
+          hasChange: nov.hasChange,
+          changeReviewedBy: nov.changeReviewedBy,
+          changeReviewedAt: nov.changeReviewedAt,
+          // Transferencia
+          hasTransfer: nov.hasTransfer,
+          transferReviewedBy: nov.transferReviewedBy,
+          transferReviewedAt: nov.transferReviewedAt,
+          // Campos de NoveltyOnSession
+          registrador: nov.createdBy?.name || nov.registrador || "Sin registrador",
+          noveltyType: nov.noveltyType || nov.type || "",
+        }))
+        setFilteredNovelties(mappedNovelties)
+      }
+    }
+    fetchLatestSession()
+  }, [session.id])
+
   // Agrupar novedades por población si existe el campo
   const groupedNovelties: Record<string, NoveltyOnSession[]> = {}
   filteredNovelties.forEach((nov) => {
     // Mapeo explícito para asegurar estructura
     const mapped: NoveltyOnSession = {
       id: nov.id,
-      registrador: nov.createdBy?.name || "",
+      registrador: nov.createdBy?.name || nov.registrador || "Sin registrador",
       client: nov.client || "",
       population: nov.population || "",
       noveltyType: nov.type || "",
@@ -112,6 +153,10 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
       hasChange: nov.hasChange,
       changeReviewedBy: nov.changeReviewedBy,
       changeReviewedAt: nov.changeReviewedAt,
+      // Transferencia
+      hasTransfer: nov.hasTransfer,
+      transferReviewedBy: nov.transferReviewedBy,
+      transferReviewedAt: nov.transferReviewedAt,
     }
     const pop = mapped.population || "Sin población"
     if (!groupedNovelties[pop]) groupedNovelties[pop] = []
@@ -128,6 +173,10 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
     detail: nov.description,
     value: nov.value || 0,
     createdAt: toDateSafe(nov.createdAt).toISOString(),
+    // Transferencia
+    hasTransfer: nov.hasTransfer,
+    transferReviewedBy: nov.transferReviewedBy,
+    transferReviewedAt: nov.transferReviewedAt,
   }))
 
   // Al cargar la sesión, establecer los datos de revisión si existen
@@ -194,8 +243,12 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
           hasChange: nov.hasChange,
           changeReviewedBy: nov.changeReviewedBy,
           changeReviewedAt: nov.changeReviewedAt,
+          // Transferencia
+          hasTransfer: nov.hasTransfer,
+          transferReviewedBy: nov.transferReviewedBy,
+          transferReviewedAt: nov.transferReviewedAt,
           // Campos de NoveltyOnSession
-          registrador: nov.registrador || nov.createdBy?.name || "",
+          registrador: nov.createdBy?.name || nov.registrador || "Sin registrador",
           noveltyType: nov.noveltyType || nov.type || "",
         }))
         setFilteredNovelties(mappedNovelties)
@@ -343,12 +396,15 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                 <TableHead className="text-yellow-400 font-semibold informe-col-cambio">
                   <span className="text-xs sm:text-sm">Cambio</span>
                 </TableHead>
+                <TableHead className="text-yellow-400 font-semibold informe-col-transferencia">
+                  <span className="text-xs sm:text-sm">Transferencia</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {Object.keys(groupedNovelties).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-4 sm:py-6">
+                  <TableCell colSpan={10} className="text-center py-4 sm:py-6">
                     <div className="text-neutral-400 text-sm sm:text-base">
                       {selectedNovelty.length === 0
                         ? "No hay novedades registradas en esta sesión"
@@ -404,6 +460,16 @@ export const InformeFinalTable = ({ session }: InformeFinalTableProps) => {
                       <TableCell className="informe-col-cambio">
                         <div className="informe-change-cell">
                           <ChangeCheck
+                            novelty={nov}
+                            sessionId={session.id}
+                            userRole={userRole}
+                            onUpdate={handleUpdate}
+                          />
+                        </div>
+                      </TableCell>
+                      <TableCell className="informe-col-transferencia">
+                        <div className="informe-change-cell">
+                          <TransferCheck
                             novelty={nov}
                             sessionId={session.id}
                             userRole={userRole}
