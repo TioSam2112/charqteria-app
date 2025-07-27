@@ -223,6 +223,8 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
                       <div className="relative">
                         <Input
                           type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]"
                           placeholder="Ingrese el valor"
                           value={amountDisplay}
                           {...restField}

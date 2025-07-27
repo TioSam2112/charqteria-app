@@ -248,6 +248,8 @@ const CreateSessionPage = () => {
                           <div className="relative">
                             <Input
                               type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]"
                               placeholder="Ingrese el monto total de la venta"
                               value={amountDisplay}
                               {...restField}
