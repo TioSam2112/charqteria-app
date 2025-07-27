@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/helpers/components/ui/form"
 import { Input } from "@/components/helpers/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/helpers/components/ui/select"
+import { Textarea } from "../helpers/components/ui/textarea"
 import type { Novelty, NoveltyOnSession } from "@/types/globals"
 import { useEffect, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -197,10 +198,10 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
                     Detalles
                   </FormLabel>
                   <FormControl>
-                    <Input
+                    <Textarea
                       placeholder="Describe la novedad"
                       {...field}
-                      className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                      className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 resize-none"
                     />
                   </FormControl>
                   <FormMessage className="text-red-400" />
