@@ -15,6 +15,7 @@ export async function middleware(req: NextRequest) {
   // Permitir rutas públicas (login, recursos estáticos, etc.)
   if (
     pathname.startsWith('/login') || 
+    pathname.startsWith('/offline') ||
     pathname.startsWith('/api/auth') || 
     /\.(.*)$/.test(pathname) ||
     pathname.startsWith('/public')
@@ -41,5 +42,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)']
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw\.js|workbox-.*\.js|manifest\.json).*)']
 };
