@@ -1,13 +1,14 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { HistorySessionsTable } from "@/components/admin/history-sessions/HistorySessionsTable"
 import { DeleteSessionDialog } from "@/components/admin/history-sessions/DeleteSessionDialog"
 import useFetchingSessions from "@/hooks/useFetchingSessions"
 import { useSession } from "@/hooks/useSession"
-import { History, FileText, XCircle } from "lucide-react"
+import { History, FileText, XCircle, Loader2 } from "lucide-react"
 
-const HistorySessionsPage = () => {
+// Componente que usa useSearchParams
+const HistorySessionsContent = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { sessions, error } = useFetchingSessions()
@@ -102,6 +103,19 @@ const HistorySessionsPage = () => {
         )}
       </div>
     </div>
+  )
+}
+
+// Componente principal que envuelve el contenido en un Suspense
+const HistorySessionsPage = () => {
+  return (
+    <Suspense fallback={
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-yellow-500" />
+      </div>
+    }>
+      <HistorySessionsContent />
+    </Suspense>
   )
 }
 
