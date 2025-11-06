@@ -4,8 +4,11 @@ import { Button } from "@/components/helpers/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/helpers/components/ui/table"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock, Trash2, MapPin } from "lucide-react"
+import { Calendar, User, Car, Users, FileText, Eye, CheckCircle, Clock, Trash2, MapPin, RefreshCw } from "lucide-react"
 import { useState } from "react"
+import { doc, updateDoc } from "firebase/firestore"
+import { db } from "@/config/firebase.config"
+import useUserRole from "@/hooks/useUserRole"
 
 interface Session {
   id: string
@@ -38,12 +41,46 @@ export const HistorySessionsTable = ({
   const pageSize = 10
   const totalPages = Math.ceil(sessions.length / pageSize)
   const paginatedSessions = sessions.slice(page * pageSize, (page + 1) * pageSize)
+  const { userRole, loading: loadingRole } = useUserRole()
+  const [updatingSessionId, setUpdatingSessionId] = useState<string | null>(null)
+
+  const handleUpdateStatus = async (sessionId: string, currentStatus: string) => {
+    if (loadingRole) return
+    if (userRole !== 'admin' && userRole !== 'control_cambios') {
+      console.log('No tienes permisos para realizar esta acción')
+      return
+    }
+
+    const newStatus = currentStatus === 'active' ? 'completed' : 'active'
+    setUpdatingSessionId(sessionId)
+    
+    try {
+      const sessionRef = doc(db, 'sessions', sessionId)
+      await updateDoc(sessionRef, {
+        status: newStatus,
+        updatedAt: new Date().toISOString()
+      })
+    } catch (error) {
+      console.error('Error al actualizar el estado de la sesión:', error)
+    } finally {
+      setUpdatingSessionId(null)
+    }
+  }
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      active: { color: "bg-green-500/20 text-green-400 border-green-500/30", icon: Clock },
-      completed: { color: "bg-blue-500/20 text-blue-400 border-blue-500/30", icon: CheckCircle },
-      cancelled: { color: "bg-red-500/20 text-red-400 border-red-500/30", icon: Clock },
+      active: { 
+        color: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/30 transition-colors", 
+        icon: Clock 
+      },
+      completed: { 
+        color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30 transition-colors", 
+        icon: CheckCircle 
+      },
+      cancelled: { 
+        color: "bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30 transition-colors", 
+        icon: Clock 
+      },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.completed
@@ -119,13 +156,22 @@ export const HistorySessionsTable = ({
                 <span className="sm:hidden">Part</span>
               </div>
             </TableHead>
-            <TableHead className="text-yellow-400 font-semibold min-width-cell-sm text-center">
+            <TableHead className="text-yellow-400 font-semibold min-width-cell text-center">
               <div className="flex items-center gap-2 justify-center">
                 <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Novedades</span>
-                <span className="sm:hidden">Nov</span>
+                <span className="hidden sm:inline">Acciones</span>
+                <span className="sm:hidden">Acc</span>
               </div>
             </TableHead>
+            {(userRole === 'admin' || userRole === 'control_cambios') && (
+              <TableHead className="text-yellow-400 font-semibold min-width-cell text-center">
+                <div className="flex items-center gap-2 justify-center">
+                  <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">Estado</span>
+                  <span className="sm:hidden">Est</span>
+                </div>
+              </TableHead>
+            )}
             <TableHead className="text-yellow-400 font-semibold min-width-cell-lg text-center">Acciones</TableHead>
           </TableRow>
         </TableHeader>
@@ -160,30 +206,52 @@ export const HistorySessionsTable = ({
                   {session.novelties}
                 </span>
               </TableCell>
-              <TableCell className="text-center">
-                <div className="responsive-button-group flex justify-center">
+              <TableCell className="min-width-cell text-center">
+                <div className="flex gap-2 justify-center">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="border-yellow-500/50 text-black hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 text-xs sm:text-sm cursor-pointer"
                     onClick={() => onViewDetails(session.id)}
+                    className="h-7 w-7 p-0 text-blue-400 hover:bg-blue-500/20 hover:text-blue-300 transition-colors cursor-pointer"
+                    title="Ver detalles"
                   >
-                    <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Ver detalles</span>
-                    <span className="sm:hidden">Ver</span>
+                    <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
                   <Button
-                    variant="destructive"
+                    variant="ghost"
                     size="sm"
-                    className="bg-red-600/20 border-red-500/50 text-red-400 hover:bg-red-600/30 hover:border-red-400 transition-all duration-300 text-xs sm:text-sm cursor-pointer"
                     onClick={() => onDelete(session.id)}
+                    className="h-7 w-7 p-0 text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors cursor-pointer"
+                    title="Eliminar sesión"
                   >
-                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Eliminar</span>
-                    <span className="sm:hidden">Del</span>
+                    <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
                 </div>
               </TableCell>
+              {(userRole === 'admin' || userRole === 'control_cambios') && (
+                <TableCell className="min-width-cell text-center">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleUpdateStatus(session.id, session.status)}
+                    disabled={updatingSessionId === session.id}
+                    className={`h-7 w-7 p-0 transition-colors cursor-pointer ${
+                      session.status === 'active' 
+                        ? 'text-amber-400 hover:bg-amber-500/20 hover:text-amber-300' 
+                        : 'text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300'
+                    }`}
+                    title={session.status === 'active' ? 'Marcar como completada' : 'Marcar como activa'}
+                  >
+                    {updatingSessionId === session.id ? (
+                      <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
+                    ) : session.status === 'active' ? (
+                      <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    )}
+                  </Button>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
