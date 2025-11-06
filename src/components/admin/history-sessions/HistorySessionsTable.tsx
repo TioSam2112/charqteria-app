@@ -23,10 +23,18 @@ interface HistorySessionsTableProps {
   sessions: Session[]
   onViewDetails: (sessionId: string) => void
   onDelete: (sessionId: string) => void
+  currentPage: number
+  onPageChange: (page: number) => void
 }
 
-export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: HistorySessionsTableProps) => {
-  const [page, setPage] = useState(0)
+export const HistorySessionsTable = ({ 
+  sessions, 
+  onViewDetails, 
+  onDelete, 
+  currentPage, 
+  onPageChange 
+}: HistorySessionsTableProps) => {
+  const page = currentPage
   const pageSize = 10
   const totalPages = Math.ceil(sessions.length / pageSize)
   const paginatedSessions = sessions.slice(page * pageSize, (page + 1) * pageSize)
@@ -52,6 +60,18 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
         <span className="sm:hidden">{status === "active" ? "Act" : status === "completed" ? "Com" : "Can"}</span>
       </span>
     )
+  }
+
+  const handleNextPage = () => {
+    if (page < totalPages - 1) {
+      onPageChange(page + 1)
+    }
+  }
+
+  const handlePrevPage = () => {
+    if (page > 0) {
+      onPageChange(page - 1)
+    }
   }
 
   return (
@@ -173,7 +193,7 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
         <div className="flex justify-center items-center gap-2 mt-4">
           <button
             className="px-2 py-1 rounded bg-neutral-800 text-white border border-neutral-600 disabled:opacity-50"
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            onClick={handlePrevPage}
             disabled={page === 0}
             title="Anterior"
           >
@@ -184,7 +204,7 @@ export const HistorySessionsTable = ({ sessions, onViewDetails, onDelete }: Hist
           </span>
           <button
             className="px-2 py-1 rounded bg-neutral-800 text-white border border-neutral-600 disabled:opacity-50"
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            onClick={handleNextPage}
             disabled={page === totalPages - 1}
             title="Siguiente"
           >
