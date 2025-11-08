@@ -1,19 +1,33 @@
 "use client"
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { HistorySessionsTable } from "@/components/admin/history-sessions/HistorySessionsTable"
 import { DeleteSessionDialog } from "@/components/admin/history-sessions/DeleteSessionDialog"
 import useFetchingSessions from "@/hooks/useFetchingSessions"
 import { useSession } from "@/hooks/useSession"
-import { History, FileText, XCircle } from "lucide-react"
+import { History, FileText, XCircle, Loader2 } from "lucide-react"
 
-const HistorySessionsPage = () => {
+// Componente que usa useSearchParams
+const HistorySessionsContent = () => {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { sessions, error } = useFetchingSessions()
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null)
   const { deleteSession } = useSession(sessionToDelete || "")
+  
+  // Obtener la página actual de la URL o usar 0 por defecto
+  const currentPage = parseInt(searchParams.get('page') || '0', 10)
+  
+  // Manejar cambio de página
+  const handlePageChange = (newPage: number) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('page', newPage.toString())
+    router.push(`?${params.toString()}`, { scroll: false })
+  }
 
   const handleViewDetails = (sessionId: string) => {
+    // Guardar la página actual en el sessionStorage antes de navegar
+    sessionStorage.setItem('lastPage', currentPage.toString())
     router.push(`/admin/history-sessions/${sessionId}`)
   }
 
@@ -62,7 +76,13 @@ const HistorySessionsPage = () => {
             </div>
           ) : (
             <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10">
-              <HistorySessionsTable sessions={sessions} onViewDetails={handleViewDetails} onDelete={handleDelete} />
+              <HistorySessionsTable
+                sessions={sessions}
+                onViewDetails={handleViewDetails}
+                onDelete={handleDelete}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+              />
             </div>
           )}
         </div>
@@ -83,6 +103,19 @@ const HistorySessionsPage = () => {
         )}
       </div>
     </div>
+  )
+}
+
+// Componente principal que envuelve el contenido en un Suspense
+const HistorySessionsPage = () => {
+  return (
+    <Suspense fallback={
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-yellow-500" />
+      </div>
+    }>
+      <HistorySessionsContent />
+    </Suspense>
   )
 }
 

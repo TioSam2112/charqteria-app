@@ -153,7 +153,10 @@ const SessionDetailsPage = () => {
           <h2 className="text-lg sm:text-xl font-bold mb-2">Error</h2>
           <p className="text-sm sm:text-base mb-4">{error}</p>
           <Button
-            onClick={() => router.back()}
+            onClick={() => {
+              const lastPage = sessionStorage.getItem('lastPage') || '0';
+              router.push(`/admin/history-sessions?page=${lastPage}`);
+            }}
             className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold"
           >
             Volver
@@ -192,7 +195,10 @@ const SessionDetailsPage = () => {
             <Button
               variant="outline"
               className="w-full sm:w-auto border-yellow-500/50 text-black hover:bg-yellow-500/10 hover:border-yellow-400 hover:text-yellow-400 transition-all duration-300 cursor-pointer"
-              onClick={() => router.back()}
+              onClick={() => {
+                const lastPage = sessionStorage.getItem('lastPage') || '0';
+                router.push(`/admin/history-sessions?page=${lastPage}`);
+              }}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Volver
