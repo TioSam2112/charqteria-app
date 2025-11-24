@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import type { NoveltyOnSession } from "@/types/globals"
 import { useSession } from "@/hooks/useSession"
@@ -21,23 +21,16 @@ export default function SessionPage() {
   const [formMsg, setFormMsg] = useState("")
   const [editingNovelty, setEditingNovelty] = useState<NoveltyOnSession | null>(null)
   const [registrador, setRegistrador] = useState("")
-  const [noveltiesByPopulation, setNoveltiesByPopulation] = useState<Record<string, NoveltyOnSession[]>>({})
 
   useEffect(() => {
     // Verificar si el usuario está autenticado
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (!user) {
-        // Si no está autenticado, redirigir al login
-        // const redirectPath =
-        //   session && session.creatorId !== undefined && auth.currentUser?.uid !== session.creatorId
-        //     ? `/shared-session/${id}`
-        //     : `/session/${id}`
-        // router.push(`/?redirectTo=${encodeURIComponent(redirectPath)}`)
         router.push("/")
       }
     })
     return () => unsubscribe()
-  }, [router, id, session])
+  }, [router])
 
   // Obtener nombre del registrador
   useEffect(() => {
@@ -53,9 +46,9 @@ export default function SessionPage() {
     return () => unsubscribe()
   }, [])
 
-  // Agrupar novedades por población
-  useEffect(() => {
-    if (!session) return
+  // Agrupar novedades por población - Memoizado
+  const noveltiesByPopulation = useMemo(() => {
+    if (!session) return {}
     const grouped: Record<string, any[]> = {}
     session.route.forEach((pop) => {
       grouped[pop] = []
@@ -63,7 +56,7 @@ export default function SessionPage() {
     ;(session.novelties || []).forEach((nov) => {
       if (grouped[nov.population]) grouped[nov.population].push(nov)
     })
-    setNoveltiesByPopulation(grouped)
+    return grouped
   }, [session])
 
   // Redirigir a la preview si el usuario autenticado no es el creador ni participante
@@ -74,22 +67,21 @@ export default function SessionPage() {
       session.creatorId !== auth.currentUser.uid &&
       !session.participants?.some((p: any) => p.id === auth.currentUser?.uid)
     ) {
-      // router.push(`/shared-session/${id}`)
       router.push("/")
     }
   }, [session, id, router])
 
-  const handleInvite = () => {
+  const handleInvite = useCallback(() => {
     setFormStatus("success")
     setFormMsg("Usuarios invitados exitosamente")
     setTimeout(() => {
       setFormStatus("idle")
       setFormMsg("")
     }, 3000)
-  }
+  }, [])
 
   // Manejar submit
-  const onSubmit = async (data: any) => {
+  const onSubmit = useCallback(async (data: any) => {
     setFormStatus("loading")
     try {
       const noveltyData = {
@@ -113,14 +105,14 @@ export default function SessionPage() {
       setFormMsg("Error al registrar la novedad")
     }
     setTimeout(() => setFormStatus("idle"), 3000)
-  }
+  }, [registrador, addNovelty])
 
   // Manejar edición
-  const handleEdit = (novelty: NoveltyOnSession) => {
+  const handleEdit = useCallback((novelty: NoveltyOnSession) => {
     setEditingNovelty(novelty)
-  }
+  }, [])
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = useCallback(async (data: any) => {
     if (!editingNovelty) return
     setFormStatus("loading")
     try {
@@ -137,11 +129,11 @@ export default function SessionPage() {
       setFormMsg("Error al actualizar la novedad")
     }
     setTimeout(() => setFormStatus("idle"), 2000)
-  }
+  }, [editingNovelty, editNovelty])
 
   if (isLoading) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black flex items-center justify-center">
+      <div className="min-h-[100dvh] w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black flex items-center justify-center">
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
           <div className="flex items-center gap-3">
             <div className="w-6 h-6 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin"></div>
@@ -154,7 +146,7 @@ export default function SessionPage() {
 
   if (error || !session) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black flex items-center justify-center">
+      <div className="min-h-[100dvh] w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black flex items-center justify-center">
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
           <h1 className="text-2xl font-bold text-white mb-2">Sesión no encontrada</h1>
           <p className="text-neutral-400">La sesión que buscas no existe o ha sido eliminada.</p>
@@ -164,16 +156,16 @@ export default function SessionPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black relative">
+    <div className="min-h-[100dvh] w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black relative overflow-x-hidden">
       {/* Elementos decorativos de fondo */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-500/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl"></div>
       </div>
 
       <SessionHeader session={session} onInvite={handleInvite} onCompleteSession={completeSession} />
 
-      <main className="pt-24 relative z-10">
+      <main className="pt-24 relative z-10 pb-10">
         <div className="container mx-auto px-4 h-full">
           <NoveltyForm
             registrador={registrador}

@@ -1,4 +1,4 @@
-import type React from "react"
+import { useMemo, memo } from "react"
 import type { NoveltyOnSession } from "@/types/globals"
 import { Calculator, TrendingUp, TrendingDown, DollarSign } from "lucide-react"
 
@@ -7,26 +7,35 @@ interface Props {
   novelties: NoveltyOnSession[]
 }
 
-export const SessionSummary: React.FC<Props> = ({ initialAmount, novelties }) => {
-  let totalDescuento = 0
-  let totalAdicion = 0
-  let totalExtraRutaEfectivo = 0
-  let totalExtraRutaTransferencia = 0
+export const SessionSummary = memo(({ initialAmount, novelties }: Props) => {
+  const { totalDescuento, totalAdicion, totalExtraRutaEfectivo, totalExtraRutaTransferencia } = useMemo(() => {
+    let tDescuento = 0
+    let tAdicion = 0
+    let tExtraRutaEfectivo = 0
+    let tExtraRutaTransferencia = 0
 
-  novelties.forEach((nov) => {
-    if (nov.noveltyType === "Descuento en venta") {
-      totalDescuento += nov.value
-    } else if (nov.noveltyType === "Adición a venta") {
-      totalAdicion += nov.value
-    } else if (nov.noveltyType === "Extra ruta efectivo") {
-      totalExtraRutaEfectivo += nov.value
-    } else if (nov.noveltyType === "Extra ruta transferencia") {
-      totalExtraRutaTransferencia += nov.value
-    } else if (nov.noveltyType !== "Registro informativo") {
-      // cualquier otro tipo
-      totalDescuento += nov.value
+    novelties.forEach((nov) => {
+      if (nov.noveltyType === "Descuento en venta") {
+        tDescuento += nov.value
+      } else if (nov.noveltyType === "Adición a venta") {
+        tAdicion += nov.value
+      } else if (nov.noveltyType === "Extra ruta efectivo") {
+        tExtraRutaEfectivo += nov.value
+      } else if (nov.noveltyType === "Extra ruta transferencia") {
+        tExtraRutaTransferencia += nov.value
+      } else if (nov.noveltyType !== "Registro informativo") {
+        // cualquier otro tipo
+        tDescuento += nov.value
+      }
+    })
+
+    return {
+      totalDescuento: tDescuento,
+      totalAdicion: tAdicion,
+      totalExtraRutaEfectivo: tExtraRutaEfectivo,
+      totalExtraRutaTransferencia: tExtraRutaTransferencia
     }
-  })
+  }, [novelties])
 
   // El saldo es: inicial + adiciones + extra ruta efectivo - descuentos
   const saldoRestante = initialAmount + totalAdicion + totalExtraRutaEfectivo - totalDescuento
@@ -80,4 +89,6 @@ export const SessionSummary: React.FC<Props> = ({ initialAmount, novelties }) =>
       </div>
     </div>
   )
-}
+})
+
+SessionSummary.displayName = "SessionSummary"

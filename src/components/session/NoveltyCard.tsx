@@ -1,10 +1,8 @@
-"use client"
-
+import { memo } from "react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import type { NoveltyOnSession } from "@/types/globals"
 import { User, FileText, DollarSign, Calendar, Edit, Trash2, Clock } from "lucide-react"
-import { auth } from "@/config/firebase.config"
 
 interface NoveltyCardProps {
   novelty: NoveltyOnSession
@@ -13,7 +11,7 @@ interface NoveltyCardProps {
   currentUser: string
 }
 
-export const NoveltyCard = ({ novelty, onEdit, onDelete, currentUser }: NoveltyCardProps) => {
+export const NoveltyCard = memo(({ novelty, onEdit, onDelete, currentUser }: NoveltyCardProps) => {
   const isCreator = currentUser === novelty.registrador
 
   return (
@@ -53,7 +51,7 @@ export const NoveltyCard = ({ novelty, onEdit, onDelete, currentUser }: NoveltyC
           <Calendar className="w-4 h-4 text-yellow-500" />
           <span className="font-bold text-white">Fecha:</span>
           <span className="text-neutral-200">
-            {format(new Date(novelty.createdAt), "dd/MM/yyyy HH:mm", { locale: es })}
+            {format(new Date(novelty.createdAt || new Date()), "dd/MM/yyyy HH:mm", { locale: es })}
           </span>
         </div>
         {novelty.updatedAt && (
@@ -86,4 +84,6 @@ export const NoveltyCard = ({ novelty, onEdit, onDelete, currentUser }: NoveltyC
       )}
     </div>
   )
-}
+})
+
+NoveltyCard.displayName = "NoveltyCard"

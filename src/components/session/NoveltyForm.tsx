@@ -6,7 +6,7 @@ import { Input } from "@/components/helpers/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/helpers/components/ui/select"
 import { Textarea } from "../helpers/components/ui/textarea"
 import type { Novelty, NoveltyOnSession } from "@/types/globals"
-import { useEffect, useState } from "react"
+import { useEffect, useState, memo, useCallback } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { noveltyFormSchema, type NoveltyFormValues } from "@/lib/validations/novelty"
 import { User, Users, MapPin, FileText, MessageSquare, DollarSign } from "lucide-react"
@@ -24,7 +24,7 @@ interface NoveltyFormProps {
   formMsg: string
 }
 
-export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpdate, isEditing, editingNovelty, formStatus, formMsg }: NoveltyFormProps) => {
+export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, onUpdate, isEditing, editingNovelty, formStatus, formMsg }: NoveltyFormProps) => {
 
   const form = useForm<NoveltyFormValues>({
     resolver: zodResolver(noveltyFormSchema),
@@ -50,7 +50,7 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
     }
   }, [editingNovelty, form])
 
-  const handleSubmit = async (data: NoveltyFormValues) => {
+  const handleSubmit = useCallback(async (data: NoveltyFormValues) => {
     const formData = {
       ...data,
       value: Number(data.value),
@@ -63,16 +63,26 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
     }
     form.reset()
     setAmountDisplay("")
-  }
+  }, [isEditing, onUpdate, onSubmit, form])
 
-  // Formateo del input de valor (idéntico a create-session)
-  const onFormatInputValueHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Formateo del input de valor
+  const onFormatInputValueHandler = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/\D/g, "")
     const formatted = formatNumber(raw)
     setAmountDisplay(formatted)
     const numericValue = Number(raw)
-    form.setValue("value", isNaN(numericValue) ? 0 : numericValue)
-  }
+    form.setValue("value", isNaN(numericValue) ? 0 : numericValue, { shouldValidate: true })
+  }, [form])
+
+  // Fix para móviles: cerrar teclado al interactuar con selects
+  const handleSelectOpen = useCallback((open: boolean) => {
+    if (open) {
+      // Intentar quitar foco de cualquier input activo para cerrar el teclado suavemente
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  }, []);
 
   return (
     <div className="w-full max-w-2xl mx-auto mb-12">
@@ -127,7 +137,11 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
                     <MapPin className="w-4 h-4 text-yellow-500" />
                     Población
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    onOpenChange={handleSelectOpen}
+                  >
                     <FormControl className="w-full">
                       <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
                         <SelectValue placeholder="Seleccione una población" />
@@ -162,7 +176,11 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
                     <FileText className="w-4 h-4 text-yellow-500" />
                     Tipo de novedad
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    onOpenChange={handleSelectOpen}
+                  >
                     <FormControl className="w-full">
                       <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
                         <SelectValue placeholder="Seleccione una opción" />
@@ -275,4 +293,6 @@ export const NoveltyForm = ({ registrador, route, noveltyTypes, onSubmit, onUpda
       </div>
     </div>
   )
-}
+})
+
+NoveltyForm.displayName = "NoveltyForm"

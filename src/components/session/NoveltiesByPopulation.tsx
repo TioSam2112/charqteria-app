@@ -1,6 +1,7 @@
 import type { NoveltyOnSession } from "@/types/globals"
 import { NoveltyCard } from "./NoveltyCard"
 import { MapPin } from "lucide-react"
+import { memo } from "react"
 
 interface NoveltiesByPopulationProps {
   route: string[]
@@ -10,7 +11,7 @@ interface NoveltiesByPopulationProps {
   currentUser: string
 }
 
-export const NoveltiesByPopulation = ({
+export const NoveltiesByPopulation = memo(({
   route,
   noveltiesByPopulation,
   onEdit,
@@ -24,7 +25,11 @@ export const NoveltiesByPopulation = ({
         <h2 className="text-3xl font-bold text-white">Novedades por población</h2>
       </div>
       {route.map((pop: string) => (
-        <div key={pop} className="mb-10">
+        <div 
+          key={pop} 
+          className="mb-10"
+          style={{ contentVisibility: "auto", containIntrinsicSize: "0 500px" }}
+        >
           <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 shadow-lg">
             <h3 className="text-xl font-bold text-yellow-500 mb-6 flex items-center gap-2">
               <MapPin className="w-5 h-5" />
@@ -47,4 +52,6 @@ export const NoveltiesByPopulation = ({
       ))}
     </div>
   )
-}
+})
+
+NoveltiesByPopulation.displayName = "NoveltiesByPopulation"
