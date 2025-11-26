@@ -2,7 +2,6 @@
 
 import Image from "next/image"
 import { Users, CheckCircle, Car, MapPin, DollarSign, User } from "lucide-react"
-import { Button } from "@/components/helpers/components/ui/button"
 import type { Session } from "@/types/globals"
 import charqteriaLogo from "../../../assets/logo-charqteria-blanco.png"
 import { auth } from "@/config/firebase.config"
@@ -100,17 +99,17 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
 
             {isCreator && session.status === "active" && (
               <div className="flex gap-2 w-full lg:w-auto">
-                <Button
+                <button
                   onClick={handleInviteUsers}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-colors duration-200 flex-1 lg:flex-none cursor-pointer"
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 flex-1 lg:flex-none cursor-pointer h-10"
                 >
                   <Users className="w-4 h-4" />
                   Invitar Usuarios
-                </Button>
-                <Button
+                </button>
+                <button
                   onClick={handleCompleteSession}
                   disabled={isCompleting}
-                  className="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-colors duration-200 flex-1 lg:flex-none disabled:opacity-50 cursor-pointer"
+                  className="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 flex-1 lg:flex-none disabled:opacity-50 cursor-pointer h-10"
                 >
                   {isCompleting ? (
                     <>
@@ -123,7 +122,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
                       Finalizar
                     </>
                   )}
-                </Button>
+                </button>
               </div>
             )}
           </div>
