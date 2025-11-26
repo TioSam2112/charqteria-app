@@ -41,7 +41,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
 
   return (
     <>
-      <header className="backdrop-blur-xl bg-black/50 border-b border-white/10">
+      <header className="bg-neutral-900 border-b border-neutral-800">
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row items-center justify-between py-4 gap-4">
             <div className="flex flex-col sm:flex-row items-center gap-6 w-full lg:w-auto">
@@ -58,21 +58,21 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full lg:w-auto">
-                <div className="flex flex-col items-center min-w-[120px] bg-white/5 rounded-lg p-3">
+                <div className="flex flex-col items-center min-w-[120px] bg-neutral-800 rounded-lg p-3 border border-neutral-700">
                   <div className="flex items-center gap-2 mb-1">
                     <User className="w-4 h-4 text-yellow-500" />
                     <p className="text-neutral-400 text-xs">Creador</p>
                   </div>
                   <p className="text-white font-medium text-sm text-center">{session.creatorName}</p>
                 </div>
-                <div className="flex flex-col items-center min-w-[120px] bg-white/5 rounded-lg p-3">
+                <div className="flex flex-col items-center min-w-[120px] bg-neutral-800 rounded-lg p-3 border border-neutral-700">
                   <div className="flex items-center gap-2 mb-1">
                     <Car className="w-4 h-4 text-yellow-500" />
                     <p className="text-neutral-400 text-xs">Vehículo</p>
                   </div>
                   <p className="text-white font-medium text-sm text-center">{session.vehicleName}</p>
                 </div>
-                <div className="flex flex-col items-center min-w-[120px] bg-white/5 rounded-lg p-3">
+                <div className="flex flex-col items-center min-w-[120px] bg-neutral-800 rounded-lg p-3 border border-neutral-700">
                   <div className="flex items-center gap-2 mb-1">
                     <DollarSign className="w-4 h-4 text-yellow-500" />
                     <p className="text-neutral-400 text-xs">Monto</p>
@@ -81,7 +81,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
                     ${new Intl.NumberFormat("es-CL").format(session.amount)}
                   </p>
                 </div>
-                <div className="flex flex-col items-center min-w-[120px] bg-white/5 rounded-lg p-3">
+                <div className="flex flex-col items-center min-w-[120px] bg-neutral-800 rounded-lg p-3 border border-neutral-700">
                   <div className="flex items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-yellow-500" />
                     <p className="text-neutral-400 text-xs">Ruta</p>
@@ -102,7 +102,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
               <div className="flex gap-2 w-full lg:w-auto">
                 <Button
                   onClick={handleInviteUsers}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none cursor-pointer"
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-colors duration-200 flex-1 lg:flex-none cursor-pointer"
                 >
                   <Users className="w-4 h-4" />
                   Invitar Usuarios
@@ -110,7 +110,7 @@ export const SessionHeader = ({ session, onInvite, onCompleteSession }: SessionH
                 <Button
                   onClick={handleCompleteSession}
                   disabled={isCompleting}
-                  className="bg-green-500 hover:bg-green-600 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all duration-300 flex-1 lg:flex-none disabled:opacity-50 cursor-pointer"
+                  className="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-colors duration-200 flex-1 lg:flex-none disabled:opacity-50 cursor-pointer"
                 >
                   {isCompleting ? (
                     <>

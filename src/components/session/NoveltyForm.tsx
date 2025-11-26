@@ -86,7 +86,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
 
   return (
     <div className="w-full max-w-2xl mx-auto mb-12">
-      <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
         <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
           <FileText className="w-6 h-6 text-yellow-500" />
           {isEditing ? "Editar Novedad" : "Registrar Novedad"}
@@ -102,7 +102,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                 <Input
                   value={registrador}
                   disabled
-                  className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="bg-neutral-800 border-neutral-700 text-white h-12 rounded-lg disabled:opacity-70 disabled:cursor-not-allowed"
                 />
               </FormControl>
             </FormItem>
@@ -120,7 +120,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                     <Input
                       placeholder="Ingrese el nombre del cliente"
                       {...field}
-                      className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                      className="bg-neutral-800 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-lg focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors duration-200"
                     />
                   </FormControl>
                   <FormMessage className="text-red-400" />
@@ -143,16 +143,16 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                     onOpenChange={handleSelectOpen}
                   >
                     <FormControl className="w-full">
-                      <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
+                      <SelectTrigger className="bg-neutral-800 border-neutral-700 text-white h-12 rounded-lg focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors duration-200">
                         <SelectValue placeholder="Seleccione una población" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl">
+                    <SelectContent className="bg-neutral-900 border-neutral-700">
                       {route.map((pop) => (
                         <SelectItem
                           key={pop}
                           value={pop}
-                          className="text-white hover:bg-yellow-500/20 cursor-pointer"
+                          className="text-white hover:bg-neutral-800 cursor-pointer focus:bg-neutral-800 focus:text-white"
                         >
                           <div className="flex items-center gap-2">
                             <MapPin className="w-4 h-4 text-yellow-500" />
@@ -182,16 +182,16 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                     onOpenChange={handleSelectOpen}
                   >
                     <FormControl className="w-full">
-                      <SelectTrigger className="bg-black/50 border-neutral-700 text-white h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300">
+                      <SelectTrigger className="bg-neutral-800 border-neutral-700 text-white h-12 rounded-lg focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors duration-200">
                         <SelectValue placeholder="Seleccione una opción" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="bg-black/90 border-neutral-700 backdrop-blur-xl w-full">
+                    <SelectContent className="bg-neutral-900 border-neutral-700 w-full">
                       {noveltyTypes.map((novelty) => (
                         <SelectItem
                           key={novelty.id}
                           value={novelty.name}
-                          className="text-white hover:bg-yellow-500/20 cursor-pointer"
+                          className="text-white hover:bg-neutral-800 cursor-pointer focus:bg-neutral-800 focus:text-white"
                         >
                           <div className="flex items-center gap-2">
                             <FileText className="w-4 h-4 text-yellow-500" />
@@ -219,7 +219,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                     <Textarea
                       placeholder="Describe la novedad"
                       {...field}
-                      className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300 resize-none"
+                      className="bg-neutral-800 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-lg focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors duration-200 resize-none"
                     />
                   </FormControl>
                   <FormMessage className="text-red-400" />
@@ -248,7 +248,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
                           {...restField}
                           onChange={onFormatInputValueHandler}
                           onBlur={onBlur}
-                          className="bg-black/50 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-xl pl-12 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 transition-all duration-300"
+                          className="bg-neutral-800 border-neutral-700 text-white placeholder:text-neutral-500 h-12 rounded-lg pl-12 focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors duration-200"
                         />
                         <div className="absolute inset-y-0 left-0 flex items-center pl-4">
                           <span className="text-yellow-500 font-medium">$</span>
@@ -264,7 +264,7 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
             <button
               type="submit"
               disabled={formStatus === "loading"}
-              className="w-full h-12 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-xl transition-all duration-300 shadow-lg hover:shadow-yellow-500/25 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full h-12 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-lg transition-colors duration-200 shadow-none disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {formStatus === "loading" ? (
                 <div className="flex items-center gap-2 justify-center">
@@ -279,12 +279,12 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
             </button>
 
             {formStatus === "success" && (
-              <div className="bg-green-950/30 border border-green-500/30 rounded-xl p-4">
+              <div className="bg-green-900/20 border border-green-800 rounded-lg p-4">
                 <div className="text-green-400 text-center font-bold">{formMsg}</div>
               </div>
             )}
             {formStatus === "error" && (
-              <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-4">
+              <div className="bg-red-900/20 border border-red-800 rounded-lg p-4">
                 <div className="text-red-400 text-center font-bold">{formMsg}</div>
               </div>
             )}

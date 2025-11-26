@@ -156,12 +156,7 @@ export default function SessionPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-black relative overflow-x-hidden">
-      {/* Elementos decorativos de fondo */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl"></div>
-      </div>
+    <div className="min-h-[100dvh] w-full bg-neutral-950 relative overflow-x-hidden">
 
       <SessionHeader session={session} onInvite={handleInvite} onCompleteSession={completeSession} />
 

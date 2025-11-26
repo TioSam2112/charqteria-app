@@ -44,17 +44,16 @@ export const NoveltiesByPopulation = memo(({
           <div 
             key={pop} 
             className="mb-10"
-            style={{ contentVisibility: "auto", containIntrinsicSize: "0 500px" }}
           >
-            <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 shadow-lg">
+            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
               <h3 className="text-xl font-bold text-yellow-500 mb-6 flex items-center gap-2">
                 <MapPin className="w-5 h-5" />
                 Población: {pop}
               </h3>
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid md:grid-cols-2 gap-4">
                 {novelties.length === 0 ? (
                   <div className="col-span-full text-center py-8">
-                    <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+                    <div className="bg-neutral-800 rounded-lg p-6 border border-neutral-700">
                       <p className="text-neutral-400">No hay novedades registradas para esta población.</p>
                     </div>
                   </div>

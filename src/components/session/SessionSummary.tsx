@@ -45,14 +45,14 @@ export const SessionSummary = memo(({ initialAmount, novelties }: Props) => {
 
   return (
     <div className="w-full mx-auto mb-8">
-      <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 shadow-2xl w-full">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 w-full">
         <div className="flex items-center gap-3 mb-6">
           <Calculator className="w-6 h-6 text-yellow-500" />
           <h3 className="text-xl font-bold text-white">Resumen de Sesión</h3>
         </div>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center py-2">
+          <div className="flex justify-between items-center py-2 border-b border-neutral-800">
             <div className="flex items-center gap-2">
               <TrendingDown className="w-4 h-4 text-red-400" />
               <span className="font-medium text-white">Total Novedades:</span>
@@ -60,7 +60,7 @@ export const SessionSummary = memo(({ initialAmount, novelties }: Props) => {
             <span className="font-bold text-red-400">{format(totalDescuento)}</span>
           </div>
 
-          <div className="flex justify-between items-center py-2">
+          <div className="flex justify-between items-center py-2 border-b border-neutral-800">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-green-400" />
               <span className="font-medium text-white">Extra Ruta Efectivo:</span>
@@ -76,7 +76,7 @@ export const SessionSummary = memo(({ initialAmount, novelties }: Props) => {
             <span className="font-bold text-blue-400">{format(totalExtraRutaTransferencia)}</span>
           </div>
 
-          <div className="border-t border-white/20 pt-4 mt-4">
+          <div className="border-t border-neutral-700 pt-4 mt-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Calculator className="w-5 h-5 text-yellow-500" />
