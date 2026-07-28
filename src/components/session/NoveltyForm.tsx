@@ -54,9 +54,9 @@ export const NoveltyForm = memo(({ registrador, route, noveltyTypes, onSubmit, o
     }
   }, [editingNovelty, setValue])
 
-  // Efecto para resetear formulario tras éxito o error
+  // Efecto para resetear formulario tras éxito (Optimistic UI support)
   useEffect(() => {
-    if ((formStatus === "success" || formStatus === "error") && !isEditing) {
+    if (formStatus === "success" && !isEditing) {
       reset()
       setAmountDisplay("")
     }

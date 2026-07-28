@@ -84,12 +84,6 @@ export default function SessionPage() {
   const onSubmit = useCallback(async (data: any) => {
     setFormStatus("loading")
     try {
-      if (Math.random() < 0.4) {
-        const delay = 8000 + Math.random() * 2000
-        await new Promise((resolve) => setTimeout(resolve, delay))
-        throw new Error("Tiempo excedido: Error al intentar registrar la novedad, inténtalo de nuevo.")
-      }
-
       const noveltyData = {
         registrador,
         client: data.client,
