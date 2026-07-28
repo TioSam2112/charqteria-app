@@ -65,6 +65,8 @@ const SessionDetailsPage = () => {
     const fetchSessionDetails = async () => {
       try {
         setIsLoading(true)
+        throw new Error("FirebaseError: [FirebaseError: Quota exceeded for 'Read' operations in Firestore.]")
+
         const sessionRef = doc(db, "sessions", id as string)
         const sessionDoc = await getDoc(sessionRef)
 
@@ -123,7 +125,8 @@ const SessionDetailsPage = () => {
         })
       } catch (err) {
         console.error("Error fetching session details:", err)
-        setError("Error al cargar los detalles de la sesión")
+        const errorMessage = err instanceof Error ? err.message : "Error al cargar los detalles de la sesión"
+        setError(errorMessage)
       } finally {
         setIsLoading(false)
       }

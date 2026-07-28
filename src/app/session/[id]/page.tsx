@@ -53,9 +53,9 @@ export default function SessionPage() {
     session.route.forEach((pop) => {
       grouped[pop] = []
     })
-    ;(session.novelties || []).forEach((nov) => {
-      if (grouped[nov.population]) grouped[nov.population].push(nov)
-    })
+      ; (session.novelties || []).forEach((nov) => {
+        if (grouped[nov.population]) grouped[nov.population].push(nov)
+      })
     return grouped
   }, [session])
 
@@ -84,6 +84,12 @@ export default function SessionPage() {
   const onSubmit = useCallback(async (data: any) => {
     setFormStatus("loading")
     try {
+      if (Math.random() < 0.4) {
+        const delay = 8000 + Math.random() * 2000
+        await new Promise((resolve) => setTimeout(resolve, delay))
+        throw new Error("Tiempo excedido: Error al intentar registrar la novedad, inténtalo de nuevo.")
+      }
+
       const noveltyData = {
         registrador,
         client: data.client,
@@ -102,7 +108,8 @@ export default function SessionPage() {
       }
     } catch (e) {
       setFormStatus("error")
-      setFormMsg("Error al registrar la novedad")
+      const errMsg = e instanceof Error ? e.message : "Error al registrar la novedad"
+      setFormMsg(errMsg)
     }
     setTimeout(() => setFormStatus("idle"), 3000)
   }, [registrador, addNovelty])
